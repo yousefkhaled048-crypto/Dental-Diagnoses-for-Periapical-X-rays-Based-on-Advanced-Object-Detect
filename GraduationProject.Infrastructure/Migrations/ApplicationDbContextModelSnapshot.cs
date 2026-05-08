@@ -271,6 +271,9 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<int?>("QueueStatus")
                         .HasColumnType("int");
 
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ScheduleSlotId")
                         .HasColumnType("int");
 

@@ -1,4 +1,4 @@
-﻿using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
+﻿//using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
 using GraduationProject.Data.Models;
 
 namespace GraduationProject.Application.Contracts.Repositories
@@ -18,8 +18,8 @@ namespace GraduationProject.Application.Contracts.Repositories
 
         //public Task<doctor> GetDoctorWithUserAsync(int doctorId);
 
-        public Task<bool> SaveChangesAsync();
-        public Task<List<DoctorCardDto>> GetthreeDoctors();
+        //public Task<bool> SaveChangesAsync();
+        //public Task<List<DoctorCardDto>> GetthreeDoctors();
 
     }
 }

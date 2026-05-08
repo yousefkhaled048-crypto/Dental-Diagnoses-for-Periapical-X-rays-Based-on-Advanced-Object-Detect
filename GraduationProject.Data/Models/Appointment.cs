@@ -16,7 +16,7 @@ namespace GraduationProject.Data.Models
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
 
         public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Pending;
-
+        public string ? Reason { get; set; }
         public int PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
         public AppointmentType AppointmentType { get; set; }

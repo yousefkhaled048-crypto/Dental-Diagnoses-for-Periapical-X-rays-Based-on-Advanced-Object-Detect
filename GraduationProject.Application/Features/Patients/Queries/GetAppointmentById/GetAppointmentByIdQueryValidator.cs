@@ -5,10 +5,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GraduationProject.Application.Features.Appointments.Queries.GetAppointmentById
+namespace GraduationProject.Application.Features.Patients.Queries.GetAppointmentById
 {
     public class GetAppointmentByIdQueryValidator
-          : AbstractValidator<GetAppointmentByIdQuery>
+           : AbstractValidator<GetAppointmentByIdQuery>
     {
         public GetAppointmentByIdQueryValidator()
         {

@@ -1,5 +1,5 @@
 ﻿using GraduationProject.Application.Contracts.Repositories;
-using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
+//using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
 using GraduationProject.Data.Models;
 using GraduationProject.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -128,23 +128,23 @@ namespace GraduationProject.Infrastructure.Repositories
             return await _dbContext.SaveChangesAsync() > 0;
         }
 
-        public async Task<List<DoctorCardDto>> GetthreeDoctors()
-        {
-            var result = await _dbContext.Doctors
-                           .Include(d => d.User)
-                           .OrderByDescending(d => d.Rating)
-                             .Take(3)
-                             .Select(d => new DoctorCardDto
-                             {
-                                 DoctorId = d.DoctorId,
-                                 Rating = d.Rating,
-                                 Name = d.FullName,
-                                 ReviewsCount = d.RatingCount
+        //public async Task<List<DoctorCardDto>> GetthreeDoctors()
+        //{
+        //    var result = await _dbContext.Doctors
+        //                   .Include(d => d.User)
+        //                   .OrderByDescending(d => d.Rating)
+        //                     .Take(3)
+        //                     .Select(d => new DoctorCardDto
+        //                     {
+        //                         DoctorId = d.DoctorId,
+        //                         Rating = d.Rating,
+        //                         Name = d.FullName,
+        //                         ReviewsCount = d.RatingCount
 
-                             })
-                             .ToListAsync();
-            return result;
+        //                     })
+        //                     .ToListAsync();
+        //    return result;
 
-        }
+        //}
     }
 }

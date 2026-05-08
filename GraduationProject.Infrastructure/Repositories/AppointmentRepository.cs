@@ -1,5 +1,5 @@
 ﻿using GraduationProject.Application.Contracts.Repositories;
-using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
+//using GraduationProject.Application.Features.Patients.Queries.PatientDashborad;
 using GraduationProject.Data.Models;
 using GraduationProject.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -16,34 +16,34 @@ namespace GraduationProject.Infrastructure.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<List<UpcomingAppointmentDto>> upcomingAppointment(int paitenttId)
-        {
-            var resut = await (from a in _dbContext.Appointments
-                               where a.PatientId == paitenttId
+        //public async Task<List<UpcomingAppointmentDto>> upcomingAppointment(int paitenttId)
+        //{
+        //    var resut = await (from a in _dbContext.Appointments
+        //                       where a.PatientId == paitenttId
 
-                               join d in _dbContext.Doctors
-                                   on a.DoctorId equals d.DoctorId
+        //                       join d in _dbContext.Doctors
+        //                           on a.DoctorId equals d.DoctorId
 
-                               join p in _dbContext.Users
-                                   on d.UserId equals p.Id
+        //                       join p in _dbContext.Users
+        //                           on d.UserId equals p.Id
 
-                               join s in _dbContext.ScheduleSlots
-                                   on a.ScheduleSlotId equals s.Id
-                               where s.StartTime > TimeOnly.FromDateTime(DateTime.Now)
-                               select new UpcomingAppointmentDto
-                               {
-                                   DoctorName = p.FullName,
-                                   Specialty = d.Specialization.Name,
-                                   Date = s.DoctorSchedule.Date,
-                                   Starttime = s.StartTime,
-                                   Status = s.Status.ToString(),
+        //                       join s in _dbContext.ScheduleSlots
+        //                           on a.ScheduleSlotId equals s.Id
+        //                       where s.StartTime > TimeOnly.FromDateTime(DateTime.Now)
+        //                       select new UpcomingAppointmentDto
+        //                       {
+        //                           DoctorName = p.FullName,
+        //                           Specialty = d.Specialization.Name,
+        //                           Date = s.DoctorSchedule.Date,
+        //                           Starttime = s.StartTime,
+        //                           Status = s.Status.ToString(),
 
 
-                               }
-                        ).ToListAsync();
-            return resut;
+        //                       }
+        //                ).ToListAsync();
+        //    return resut;
 
-        }
+        //}
 
         public async Task<int> upcomingAppointmentsCount(int appointmentId)
         {

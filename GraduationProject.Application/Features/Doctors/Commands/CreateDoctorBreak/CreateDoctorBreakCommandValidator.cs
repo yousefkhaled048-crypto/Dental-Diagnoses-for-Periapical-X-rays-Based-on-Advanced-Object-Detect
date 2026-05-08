@@ -14,12 +14,7 @@ namespace GraduationProject.Application.Features.Doctors.Commands.CreateDoctorBr
         {
            
 
-            RuleFor(x => x.StartTime)
-                .NotEmpty()
-                .WithMessage("Start time is required.")
-                .GreaterThan(DateTime.Now.AddMinutes(-1))
-                .WithMessage("Start time must be in the future.");
-
+        
             RuleFor(x => x.DurationInMinutes)
                 .GreaterThan(0)
                 .LessThanOrEqualTo(60)

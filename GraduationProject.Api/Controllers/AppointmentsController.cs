@@ -13,7 +13,7 @@ using GraduationProject.Application.Features.Appointments.Commands.UpdateAppoint
 using GraduationProject.Application.Features.Appointments.Dtos;
 using GraduationProject.Application.Features.Appointments.Queries.GetAllApointmentsWithPagination;
 using GraduationProject.Application.Features.Appointments.Queries.GetAllAppointments;
-using GraduationProject.Application.Features.Appointments.Queries.GetAppointmentById;
+//using GraduationProject.Application.Features.Appointments.Queries.GetAppointmentById;
 using GraduationProject.Application.Features.Appointments.Queries.GetAvailableDoctorsWithSlots;
 using GraduationProject.Application.Features.Appointments.Queries.GetAvailableSlots;
 using GraduationProject.Application.Features.Patients.commands.updatepationtcommand;
@@ -50,24 +50,7 @@ namespace GraduationProject.Api.Controllers
             var result = await mediator.Send(new GetAllAppointmentsQuery());
             return result.ToActionResult();
         }
-        [HttpGet("{id}")]
-       // [Authorize(Roles = "Admin")]
-        [SwaggerOperation(
-    Summary = "Get appointment by ID (Admin)",
-    Description = "Returns appointment details for the given ID."
-)]
-        [ProducesResponseType(typeof(Result<AppointmentDtto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var query = new GetAppointmentByIdQuery(id);
-
-            var result = await mediator.Send(query);
-
-            return result.ToActionResult();
-        }
+       
 
         [HttpGet("paginated")]
         //[Authorize(Roles = "Admin")]

@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GraduationProject.Application.Features.Appointments.Queries.GetAppointmentById
+namespace GraduationProject.Application.Features.Patients.Queries.GetAppointmentById
 {
     public class GetAppointmentByIdQueryHandler : IRequestHandler<GetAppointmentByIdQuery, Result<AppointmentDtto>>
     {
@@ -27,14 +27,20 @@ namespace GraduationProject.Application.Features.Appointments.Queries.GetAppoint
                 {
                     AppointmentId = i.AppointmentId,
                     DoctorName = i.Doctor.User.FullName,
+                    DoctorEmail = i.Doctor.User.Email!,
+                    ClinicLocation = i.Doctor.ClinicLocation!,
+                    ClinicName = i.Doctor.ClinicName!,
                     PatientName = i.Patient.User.FullName,
+                    PatientEmail = i.Patient.User.Email!,
+                    PatientPhoneNumber = i.Patient.User.PhoneNumber!,
                     StartTime = i.ScheduleSlot.StartTime,
                     EndTime = i.ScheduleSlot.EndTime,
                     Status = i.AppointmentStatus.ToString(),
+
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if(appointment is null)
+            if (appointment is null)
 
                 return Result<AppointmentDtto>.Failure(
        ResultStatus.NotFound,
@@ -42,7 +48,7 @@ namespace GraduationProject.Application.Features.Appointments.Queries.GetAppoint
             return Result<AppointmentDtto>.Success(appointment);
 
 
-           
+
 
         }
     }

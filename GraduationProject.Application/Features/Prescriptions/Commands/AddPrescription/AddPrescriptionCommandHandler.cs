@@ -46,23 +46,21 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
 
             if (patient is null)
                 return Result<int>.Failure(ResultStatus.NotFound, "Patient not found");
-            
-
-          
-            var isAssigned = await unitOfWork.Patients.Query()
+            var check = await unitOfWork.Appointments.Query()
                 .AnyAsync(x =>
                     x.PatientId == request.PatientId &&
-                    x.AssignedDoctorId == doctor.DoctorId &&
-                    !x.IsDeleted &&
-                    x.Status == PatientStatus.Active,
+                    x.DoctorId == doctor.DoctorId &&
+                    x.AppointmentStatus == AppointmentStatus.Completed &&
+                    !x.IsDeleted,
                     cancellationToken);
-
-            if (!isAssigned)
+            if(!check)
                 return Result<int>.Failure(ResultStatus.Forbidden,
-                    "You can only prescribe to your assigned patients");
-           
+                    "You can only prescribe to patients you have completed appointments with");
 
-          
+
+            
+
+
             if (request.Items == null || !request.Items.Any())
                 return Result<int>.Failure(ResultStatus.Failure,
                     "Prescription must contain at least one item");
