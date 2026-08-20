@@ -106,6 +106,7 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetRecept
                 .Select(x => new AppointmentItemDto
                 {
                     Id = x.AppointmentId,
+                   
                     PatientName = x.Patient.User.FirstName + " " + x.Patient.User.LastName,
                     Type = x.AppointmentType.ToString(),
                     Date = x.ScheduleSlot.Date,

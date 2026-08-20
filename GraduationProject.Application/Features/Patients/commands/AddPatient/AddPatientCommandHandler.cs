@@ -95,6 +95,23 @@ namespace GraduationProject.Application.Features.Patients.commands.AddPatient
 
             await emailService.SendEmailAsync(user.Email, "Confirm Email", body);
 
+            var verificationCode = new Random().Next(100000, 999999).ToString();
+
+            var emailVerification = new EmailVerification
+            {
+                UserId = user.Id,
+                Code = verificationCode,
+                ExpireAt = DateTime.UtcNow.AddMinutes(15),
+                IsUsed = false
+            };
+
+            await unitOfWork.EmailVerificationRepository.AddVerification(emailVerification);
+
+            await emailService.SendEmailAsync(
+                user.Email,
+                "Verify Your Email",
+                $"Your verification code is: {verificationCode}"
+            );
 
 
             return Result<int>.Success(patient.PatientId);

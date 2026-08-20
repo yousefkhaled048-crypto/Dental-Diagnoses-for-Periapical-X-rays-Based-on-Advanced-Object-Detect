@@ -1,5 +1,6 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Data.Enums;
 using GraduationProject.Data.Models;
 using MediatR;
@@ -15,10 +16,13 @@ namespace GraduationProject.Application.Features.Patients.commands.AddPatientAll
     public class AddPatientAllergyCommandHandler : IRequestHandler<AddPatientAllergyCommand, Result<int>>
     {
         private readonly IUnitOfWork unitOfWork;
+        private readonly INotificationService notificationService;
 
-        public AddPatientAllergyCommandHandler(IUnitOfWork unitOfWork)
+        public AddPatientAllergyCommandHandler(IUnitOfWork unitOfWork,
+            INotificationService notificationService)
         {
             this.unitOfWork = unitOfWork;
+            this.notificationService = notificationService;
         }
         public async Task<Result<int>> Handle(AddPatientAllergyCommand request, CancellationToken cancellationToken)
         {
@@ -50,6 +54,12 @@ namespace GraduationProject.Application.Features.Patients.commands.AddPatientAll
             };
             await unitOfWork.PatientAllergies.AddAsync(patientAllergy);
             await unitOfWork.SaveAsync();
+            await notificationService.SendToUserAsync(
+    patient.UserId,
+    "New Allergy Added",
+    $"A new allergy has been added to your medical profile: {allergy.Name}. Please review it with your doctor.",
+    NotificationType.Warning
+);
             return Result<int>.Success(patientAllergy.PatientId);
         }
     }

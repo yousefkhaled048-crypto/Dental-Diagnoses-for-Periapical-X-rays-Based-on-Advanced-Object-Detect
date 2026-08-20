@@ -9,6 +9,7 @@ namespace GraduationProject.Application.Features.Doctors.Dtos
     public class TodayAppointmentDto
     {
         public int AppointmentId { get; set; }
+        public int PatientId { get; set; }
         public string PatientName { get; set; } = null!;
         public string? Specialty { get; set; }
         public TimeOnly Time { get; set; }

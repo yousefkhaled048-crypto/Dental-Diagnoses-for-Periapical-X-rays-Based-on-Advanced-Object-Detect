@@ -43,6 +43,7 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetTodayAppoint
                 .Select(a => new TodayAppointmentDto
                 {
                     AppointmentId = a.AppointmentId,
+                    PatientId = a.PatientId,
                     PatientName = a.Patient.User.FirstName + " " + a.Patient.User.LastName,
                     Specialty = a.Doctor.Specialization.Name,
                     Time = a.ScheduleSlot.StartTime,

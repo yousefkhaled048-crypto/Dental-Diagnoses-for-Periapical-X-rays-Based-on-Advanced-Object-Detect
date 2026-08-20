@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Application.Features.Doctors.Dtos;
 using GraduationProject.Data.Enums;
 using GraduationProject.Data.Models;
@@ -14,77 +15,112 @@ using System.Threading.Tasks;
 
 namespace GraduationProject.Application.Features.FeedBacks.Commands.CreateFeedback
 {
-    public class CreateFeedbackCommandHandler : IRequestHandler<CreateFeedbackCommand, Result<int>>
+    public class CreateFeedbackCommandHandler
+     : IRequestHandler<CreateFeedbackCommand, Result<string>>
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
+        private readonly INotificationService notificationService;
 
-        public CreateFeedbackCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        public CreateFeedbackCommandHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService,
+            INotificationService notificationService)
         {
-           this.unitOfWork = unitOfWork;
+            this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
+            this.notificationService = notificationService;
         }
-        public async Task<Result<int>> Handle(CreateFeedbackCommand request, CancellationToken cancellationToken)
+
+        public async Task<Result<string>> Handle(
+            CreateFeedbackCommand request,
+            CancellationToken cancellationToken)
         {
             if (!currentUserService.IsAuthenticated)
-                return Result<int>.Failure(ResultStatus.Unauthorized, "Unauthorized access. Please log in");
-            var userId = currentUserService.UserId;
+                return Result<string>.Failure(
+                    ResultStatus.Unauthorized,
+                    "Unauthorized access. Please log in");
+
             var patient = await unitOfWork.Patients.Query()
-                .FirstOrDefaultAsync(x => x.UserId == userId);
+                .FirstOrDefaultAsync(
+                    x => x.UserId == currentUserService.UserId,
+                    cancellationToken);
+
             if (patient is null)
-                return Result<int>.Failure(ResultStatus.NotFound, "Patient profile not found");
-            var doctor = await unitOfWork.Doctors.Query()
-                .FirstOrDefaultAsync(x => x.DoctorId == request.DoctorId
-                ,cancellationToken);
-            if (doctor is null)
-                return Result<int>.Failure(ResultStatus.NotFound, "Doctor profile not found");
-          
-            var hasCompletedVisit = await unitOfWork.Appointments.Query()
-    .AnyAsync(x =>
-        x.PatientId == patient.PatientId &&
-        x.DoctorId == request.DoctorId 
-        && x.AppointmentStatus == AppointmentStatus.Completed
-        ,
-        cancellationToken);
+                return Result<string>.Failure(
+                    ResultStatus.NotFound,
+                    "Patient profile not found");
 
+            var appointment = await unitOfWork.Appointments.Query()
+                .FirstOrDefaultAsync(
+                    x => x.AppointmentId == request.AppointmentId,
+                    cancellationToken);
 
-       
-            
-            
-            if (!hasCompletedVisit)
-                return Result<int>.Failure(
+            if (appointment is null)
+                return Result<string>.Failure(
+                    ResultStatus.NotFound,
+                    "Appointment not found");
+
+            if (appointment.PatientId != patient.PatientId)
+                return Result<string>.Failure(
                     ResultStatus.Forbidden,
-                    "You cannot submit feedback because you have no completed appointments with this doctor."
-                );
+                    "You cannot review this appointment");
 
-            var exists = await unitOfWork.Feedbacks.Query()
-          .AnyAsync(x => x.PatientId == patient.PatientId
-                      && x.DoctorId == request.DoctorId);
+            if (appointment.AppointmentStatus != AppointmentStatus.Completed)
+                return Result<string>.Failure(
+                    ResultStatus.Forbidden,
+                    "Feedback can only be submitted for completed appointments");
 
-            if (exists)
-                return Result<int>.Failure(ResultStatus.Conflict,"Feedback already exists");
+            var feedbackExists = await unitOfWork.Feedbacks.Query()
+                .AnyAsync(
+                    x => x.AppointmentId == request.AppointmentId,
+                    cancellationToken);
 
+            if (feedbackExists)
+                return Result<string>.Failure(
+                    ResultStatus.Conflict,
+                    "Feedback already submitted for this appointment");
+
+            var doctor = await unitOfWork.Doctors.Query()
+                .FirstOrDefaultAsync(
+                    x => x.DoctorId == appointment.DoctorId,
+                    cancellationToken);
+
+            if (doctor is null)
+                return Result<string>.Failure(
+                    ResultStatus.NotFound,
+                    "Doctor not found");
+            appointment.IsFeedbackGiven = true;
             var feedback = new Feedback
             {
-                DoctorId = request.DoctorId,
-                Comment = request.Comment,
-                CreatedAt = DateTime.Now,
+                AppointmentId = appointment.AppointmentId,
+                DoctorId = appointment.DoctorId,
                 PatientId = patient.PatientId,
                 Rating = request.Rating,
+                Comment = request.Comment,
+                CreatedAt = DateTime.Now,
+               
             };
+
             var newRatingCount = doctor.RatingCount + 1;
 
-          
             doctor.Rating =
-       ((doctor.Rating * doctor.RatingCount) + request.Rating)
-       / newRatingCount;
+                ((doctor.Rating * doctor.RatingCount) + request.Rating)
+                / newRatingCount;
 
             doctor.RatingCount = newRatingCount;
 
             await unitOfWork.Feedbacks.AddAsync(feedback);
             await unitOfWork.SaveAsync();
-            return Result<int>.Success(feedback.FeedbackId);
+            await notificationService.SendToUserAsync(
+    doctor.UserId,
+    "New Feedback Received",
+    $"You received a new rating of {request.Rating}⭐ with comment: \"{request.Comment}\"",
+    NotificationType.Success
+);
+
+            return Result<string>.Success(
+                "Feedback submitted successfully");
         }
     }
-    
 }

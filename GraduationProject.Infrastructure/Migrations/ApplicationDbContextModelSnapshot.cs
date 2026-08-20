@@ -122,6 +122,93 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.AIModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Accuracy")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("DeployedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("F1Score")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Precision")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Recall")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AIModels");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.AIModelTrainingDetails", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AIModelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BatchSize")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DatasetName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Epochs")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GPUUsed")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("LearningRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Optimizer")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TotalImages")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrainingTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AIModelId")
+                        .IsUnique();
+
+                    b.ToTable("AIModelTrainingDetails");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.AI_Report", b =>
                 {
                     b.Property<int>("ReportId")
@@ -129,9 +216,6 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReportId"));
-
-                    b.Property<double?>("ConfidenceScore")
-                        .HasColumnType("float");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -142,15 +226,15 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<int?>("PatientId")
                         .HasColumnType("int");
 
-                    b.Property<string>("PredictionResult")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("ScanId")
                         .HasColumnType("int");
 
                     b.Property<int?>("StudentDoctorId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ReportId");
 
@@ -226,6 +310,9 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<int>("BookingType")
                         .HasColumnType("int");
 
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -245,6 +332,9 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFeedbackGiven")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsReminderSent")
@@ -274,6 +364,9 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<string>("Reason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RescheduleReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ScheduleSlotId")
                         .HasColumnType("int");
 
@@ -292,6 +385,115 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.HasIndex("ScheduleSlotId");
 
                     b.ToTable("Appointments");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.CaseStudy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ScanUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.ToTable("CaseStudies");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.CaseStudyView", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CaseStudyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentDoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ViewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseStudyId");
+
+                    b.HasIndex("StudentDoctorId");
+
+                    b.ToTable("CaseStudyViews");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ChatMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.DoctorBreak", b =>
@@ -320,6 +522,53 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DoctorBreaks");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.DoctorWaitingList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsNotified")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("DoctorWaitingLists");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.EmailVerification", b =>
@@ -351,6 +600,50 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.ToTable("EmailVerifications");
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.FavoriteDoctor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("FavoriteDoctors");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.Feedback", b =>
                 {
                     b.Property<int>("FeedbackId")
@@ -358,6 +651,9 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FeedbackId"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Comment")
                         .IsRequired()
@@ -527,6 +823,132 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.ToTable("PatientAllergies");
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.PatientCaseAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentDoctorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("StudentDoctorId");
+
+                    b.ToTable("PatientCaseAssignments");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AmountDue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("AmountPaid")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GatewayPaymentIntentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId");
+
+                    b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.PaymentTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GatewayTransactionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.ToTable("PaymentTransactions", (string)null);
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.Prescription", b =>
                 {
                     b.Property<int>("Id")
@@ -538,17 +960,44 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Diagnosis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("DoctorId")
                         .HasColumnType("int");
 
+                    b.Property<int>("MedicalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("ReviewedAt")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StudentDoctorId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("DoctorId");
 
+                    b.HasIndex("MedicalRecordId");
+
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("StudentDoctorId");
 
                     b.ToTable("Prescriptions");
                 });
@@ -640,6 +1089,9 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<int>("AIStatus")
                         .HasColumnType("int");
 
+                    b.Property<string>("AnnotatedImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -701,6 +1153,86 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.HasIndex("PatientId");
 
                     b.ToTable("Scans");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ScanDetection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClassName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ScanId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("X1")
+                        .HasColumnType("float");
+
+                    b.Property<double>("X2")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Y1")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Y2")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScanId");
+
+                    b.ToTable("ScanDetections");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ScanReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Diagnosis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Finding")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Recommendations")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ScanId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("ScanId");
+
+                    b.ToTable("ScanReviews");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.ScheduleSlot", b =>
@@ -776,6 +1308,9 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
                     b.Property<string>("NationalId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -829,6 +1364,189 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasFilter("[UserId1] IS NOT NULL");
 
                     b.ToTable("StudentDoctors");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.SupportTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminReply")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RepliedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupportTickets");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StudentDoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("StudentDoctorId");
+
+                    b.ToTable("TrainingSessions");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSessionAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttendanceStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EvaluationScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("MarkedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentDoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TrainingSessionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentDoctorId");
+
+                    b.HasIndex("TrainingSessionId");
+
+                    b.ToTable("TrainingSessionAssignments");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSessionView", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("StudentDoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TrainingSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ViewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentDoctorId");
+
+                    b.HasIndex("TrainingSessionId");
+
+                    b.ToTable("TrainingSessionViews");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TreatmentRecommendation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Finding")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsApprovedByDoctor")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Recommendation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ScanId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Specialist")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScanId");
+
+                    b.ToTable("TreatmentRecommendations");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.Verification", b =>
@@ -888,6 +1606,12 @@ namespace GraduationProject.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ClinicEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClinicHours")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ClinicLocation")
                         .HasColumnType("nvarchar(max)");
 
@@ -895,6 +1619,9 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ClinicPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClinicWebsite")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Country")
@@ -916,6 +1643,9 @@ namespace GraduationProject.Infrastructure.Migrations
 
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
@@ -968,6 +1698,9 @@ namespace GraduationProject.Infrastructure.Migrations
 
                     b.Property<int>("YearsOfService")
                         .HasColumnType("int");
+
+                    b.Property<string>("myGovernments")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("price")
                         .HasColumnType("decimal(18,2)");
@@ -1079,6 +1812,12 @@ namespace GraduationProject.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("StudentDoctorId")
@@ -1244,6 +1983,17 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.AIModelTrainingDetails", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.AIModel", "AIModel")
+                        .WithOne("TrainingDetails")
+                        .HasForeignKey("GraduationProject.Data.Models.AIModelTrainingDetails", "AIModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AIModel");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.AI_Report", b =>
                 {
                     b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
@@ -1309,6 +2059,66 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("ScheduleSlot");
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.CaseStudy", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany("CaseStudies")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.CaseStudyView", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.CaseStudy", "CaseStudy")
+                        .WithMany("Views")
+                        .HasForeignKey("CaseStudyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
+                        .WithMany("CaseStudyViews")
+                        .HasForeignKey("StudentDoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CaseStudy");
+
+                    b.Navigation("StudentDoctor");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ChatMessage", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.DoctorWaitingList", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.EmailVerification", b =>
                 {
                     b.HasOne("GraduationProject.Data.Identity.User", "User")
@@ -1318,6 +2128,25 @@ namespace GraduationProject.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.FavoriteDoctor", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.Feedback", b =>
@@ -1394,6 +2223,53 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("Patient");
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.PatientCaseAssignment", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.Patient", "Patient")
+                        .WithMany("Assignments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
+                        .WithMany("PatientAssignments")
+                        .HasForeignKey("StudentDoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("StudentDoctor");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.Payment", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.PaymentTransaction", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.Payment", "Payment")
+                        .WithMany("Transactions")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.Prescription", b =>
                 {
                     b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
@@ -1402,15 +2278,29 @@ namespace GraduationProject.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("GraduationProject.Data.Models.medicalRecord", "MedicalRecord")
+                        .WithMany("Prescriptions")
+                        .HasForeignKey("MedicalRecordId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("GraduationProject.Data.Models.Patient", "Patient")
                         .WithMany("Prescriptions")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
+                        .WithMany()
+                        .HasForeignKey("StudentDoctorId");
+
                     b.Navigation("Doctor");
 
+                    b.Navigation("MedicalRecord");
+
                     b.Navigation("Patient");
+
+                    b.Navigation("StudentDoctor");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.PrescriptionItem", b =>
@@ -1456,7 +2346,7 @@ namespace GraduationProject.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("GraduationProject.Data.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("Scans")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1464,6 +2354,36 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ScanDetection", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.Scan", "Scan")
+                        .WithMany("Detections")
+                        .HasForeignKey("ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Scan");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.ScanReview", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany("ScanReviews")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.Scan", "Scan")
+                        .WithMany("ScanReviews")
+                        .HasForeignKey("ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Scan");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.ScheduleSlot", b =>
@@ -1496,6 +2416,70 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSession", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.doctor", "Doctor")
+                        .WithMany("TrainingSessions")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", null)
+                        .WithMany("TrainingSessions")
+                        .HasForeignKey("StudentDoctorId");
+
+                    b.Navigation("Doctor");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSessionAssignment", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
+                        .WithMany()
+                        .HasForeignKey("StudentDoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.TrainingSession", "TrainingSession")
+                        .WithMany("Assignments")
+                        .HasForeignKey("TrainingSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentDoctor");
+
+                    b.Navigation("TrainingSession");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSessionView", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
+                        .WithMany("TrainingSessionViews")
+                        .HasForeignKey("StudentDoctorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GraduationProject.Data.Models.TrainingSession", "TrainingSession")
+                        .WithMany()
+                        .HasForeignKey("TrainingSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentDoctor");
+
+                    b.Navigation("TrainingSession");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TreatmentRecommendation", b =>
+                {
+                    b.HasOne("GraduationProject.Data.Models.Scan", "Scan")
+                        .WithMany("TreatmentRecommendations")
+                        .HasForeignKey("ScanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Scan");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.Verification", b =>
@@ -1574,13 +2558,15 @@ namespace GraduationProject.Infrastructure.Migrations
                         .WithMany("MedicalRecords")
                         .HasForeignKey("PatientId");
 
-                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", null)
+                    b.HasOne("GraduationProject.Data.Models.StudentDoctor", "StudentDoctor")
                         .WithMany("MedicalRecords")
                         .HasForeignKey("StudentDoctorId");
 
                     b.Navigation("Appointment");
 
                     b.Navigation("Doctor");
+
+                    b.Navigation("StudentDoctor");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1651,6 +2637,12 @@ namespace GraduationProject.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.AIModel", b =>
+                {
+                    b.Navigation("TrainingDetails")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.Admin", b =>
                 {
                     b.Navigation("Verifications");
@@ -1666,11 +2658,23 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("MedicalRecord");
                 });
 
+            modelBuilder.Entity("GraduationProject.Data.Models.CaseStudy", b =>
+                {
+                    b.Navigation("Views");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.Conversation", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("GraduationProject.Data.Models.Patient", b =>
                 {
                     b.Navigation("AIReports");
 
                     b.Navigation("Appointments");
+
+                    b.Navigation("Assignments");
 
                     b.Navigation("Feedbacks");
 
@@ -1679,6 +2683,13 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("PatientAllergies");
 
                     b.Navigation("Prescriptions");
+
+                    b.Navigation("Scans");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.Payment", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.Prescription", b =>
@@ -1689,6 +2700,12 @@ namespace GraduationProject.Infrastructure.Migrations
             modelBuilder.Entity("GraduationProject.Data.Models.Scan", b =>
                 {
                     b.Navigation("AIReport");
+
+                    b.Navigation("Detections");
+
+                    b.Navigation("ScanReviews");
+
+                    b.Navigation("TreatmentRecommendations");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.Specialization", b =>
@@ -1700,11 +2717,24 @@ namespace GraduationProject.Infrastructure.Migrations
                 {
                     b.Navigation("AIReports");
 
+                    b.Navigation("CaseStudyViews");
+
                     b.Navigation("Feedbacks");
 
                     b.Navigation("MedicalRecords");
 
+                    b.Navigation("PatientAssignments");
+
+                    b.Navigation("TrainingSessionViews");
+
+                    b.Navigation("TrainingSessions");
+
                     b.Navigation("Verifications");
+                });
+
+            modelBuilder.Entity("GraduationProject.Data.Models.TrainingSession", b =>
+                {
+                    b.Navigation("Assignments");
                 });
 
             modelBuilder.Entity("GraduationProject.Data.Models.doctor", b =>
@@ -1712,6 +2742,8 @@ namespace GraduationProject.Infrastructure.Migrations
                     b.Navigation("AIReports");
 
                     b.Navigation("Appointments");
+
+                    b.Navigation("CaseStudies");
 
                     b.Navigation("DoctorSchedules");
 
@@ -1725,7 +2757,11 @@ namespace GraduationProject.Infrastructure.Migrations
 
                     b.Navigation("Receptionists");
 
+                    b.Navigation("ScanReviews");
+
                     b.Navigation("StudentDoctors");
+
+                    b.Navigation("TrainingSessions");
 
                     b.Navigation("Verifications");
                 });
@@ -1738,6 +2774,8 @@ namespace GraduationProject.Infrastructure.Migrations
             modelBuilder.Entity("GraduationProject.Data.Models.medicalRecord", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("Prescriptions");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -52,6 +53,7 @@ namespace GraduationProject.Application.Features.Doctors.Dtos
     public class DoctorProfileToPatientDto
     {
         public int Id { get; set; }
+        public string DoctorImage { get; set; }
         public string Name { get; set; }
         public string Specialty { get; set; }
         public double Rating { get; set; }
@@ -66,6 +68,12 @@ namespace GraduationProject.Application.Features.Doctors.Dtos
 
         public string ClinicName { get; set; }
         public string ClinicLocation { get; set; }
+        public string? ClinicEmail { get; set; }
+        public string? ClinicWebsite { get; set; }
+        public string? ClinicHours { get; set; }
+
+        public List<string>? Government { get; set; }
+        public string? ClinicPhoneNumber { get; set; }
 
         public bool IsAvailable { get; set; }
 
@@ -85,7 +93,7 @@ namespace GraduationProject.Application.Features.Doctors.Dtos
         public int Id { get; set; }
         public TimeOnly StartTime { get; set; }
         public TimeOnly EndTime { get; set; }
-        public bool IsAvailable { get; set; }   
+        
     }
 
     public class ReviewDto

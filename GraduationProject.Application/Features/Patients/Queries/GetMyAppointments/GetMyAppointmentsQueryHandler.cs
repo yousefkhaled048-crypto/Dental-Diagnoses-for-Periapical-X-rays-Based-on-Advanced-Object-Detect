@@ -3,6 +3,7 @@ using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -18,14 +19,19 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public GetMyAppointmentsQueryHandler(
             IUnitOfWork unitOfWork,
-            ICurrentUserService currentUserService)
+            ICurrentUserService currentUserService,
+            IHttpContextAccessor httpContextAccessor)
         {
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
+            this._httpContextAccessor = httpContextAccessor;
         }
+
+    
 
         public async Task<Result<PaginatedResult<AppointmentDetailsDto>>> Handle(
             GetMyAppointmentsQuery request,
@@ -49,7 +55,7 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
             var query = unitOfWork.Appointments.Query()
                 .AsNoTracking()
 
-                // ===== NAVIGATION PROPERTIES =====
+               
                 .Include(x => x.ScheduleSlot)
                     .ThenInclude(x => x.DoctorSchedule)
 
@@ -72,24 +78,18 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
 
                 .Where(x => x.PatientId == patientId);
 
-            // ===== FILTERS =====
+           
 
             if (request.Status.HasValue)
                 query = query.Where(x =>
                     x.AppointmentStatus == request.Status);
 
-            if (!string.IsNullOrWhiteSpace(request.DoctorName))
-                query = query.Where(x =>
-                    x.Doctor.User.FullName.Contains(request.DoctorName));
+         
 
-            if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
-                query = query.Where(x =>
-                    x.Doctor.User.PhoneNumber.Contains(request.PhoneNumber));
-
-            // ===== COUNT =====
+         
             var totalCount = await query.CountAsync(cancellationToken);
 
-            // ===== PAGINATION + PROJECTION =====
+           
             var data = await query
                 .OrderByDescending(x => x.CreatedAt)
                 .Skip((request.PageNumber - 1) * request.PageSize)
@@ -123,7 +123,9 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
 
                         Phone = x.Doctor.User.PhoneNumber,
                         Email = x.Doctor.User.Email,
-                        Image = x.Doctor.ImageUrl,
+                        Image = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{x.Doctor.User.ImageUrl}",
 
                         Rating = x.Doctor.Rating,
                         Reviews = x.Doctor.RatingCount,
@@ -136,7 +138,13 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
                         Name = x.Doctor.ClinicName,
                         Address = x.Doctor.ClinicLocation,
                         City = x.Doctor.City,
-                        Phone = x.Doctor.ClinicPhoneNumber
+                        Phone = x.Doctor.ClinicPhoneNumber,
+                      Email = x.Doctor.ClinicEmail,
+                      Website = x.Doctor.ClinicWebsite,
+                      Hours = x.Doctor.ClinicHours,
+                      Facilities = new List<string> { "Parking Available",
+                      "Wheelchair Accessible",
+                      "Lab On-Site"}
                     },
 
                     Patient = new PatientDtoo
@@ -145,7 +153,9 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
                         Gender = x.Patient.Gender.ToString(),
                         Phone = x.Patient.User.PhoneNumber,
                         Email = x.Patient.User.Email,
-                        Image = x.Patient.User.ImageUrl,
+                        Image = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{x.Patient.User.ImageUrl}",
 
                         Age = DateTime.Now.Year - x.Patient.DateOfBirth.Year,
 

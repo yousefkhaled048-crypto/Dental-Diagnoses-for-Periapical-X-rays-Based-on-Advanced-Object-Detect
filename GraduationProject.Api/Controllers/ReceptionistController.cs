@@ -5,6 +5,7 @@ using GraduationProject.Application.Features.Receptionists.Commands.CheckInAppoi
 using GraduationProject.Application.Features.Receptionists.Commands.CompleteAppointment;
 using GraduationProject.Application.Features.Receptionists.Commands.ConfirmAppointment;
 using GraduationProject.Application.Features.Receptionists.Commands.RegisterPatient;
+using GraduationProject.Application.Features.Receptionists.Commands.RequestShiftChange;
 using GraduationProject.Application.Features.Receptionists.Commands.RescheduleAppointment;
 using GraduationProject.Application.Features.Receptionists.Commands.ScheduleAppointment;
 using GraduationProject.Application.Features.Receptionists.Commands.StartConsultation;
@@ -15,6 +16,8 @@ using GraduationProject.Application.Features.Receptionists.Commands.StartConsult
 using GraduationProject.Application.Features.Receptionists.Dtos;
 using GraduationProject.Application.Features.Receptionists.Queries.GetAppointmentDetails;
 using GraduationProject.Application.Features.Receptionists.Queries.GetAvailableSlotsByDate;
+using GraduationProject.Application.Features.Receptionists.Queries.GetCheckedInAppointments;
+using GraduationProject.Application.Features.Receptionists.Queries.GetMyShift;
 using GraduationProject.Application.Features.Receptionists.Queries.GetPatientDoctorInfo;
 using GraduationProject.Application.Features.Receptionists.Queries.GetPatientInfo;
 using GraduationProject.Application.Features.Receptionists.Queries.GetPatientMedicalHistory;
@@ -389,6 +392,49 @@ namespace GraduationProject.Api.Controllers
         public async Task<IActionResult> GetRecentPatients([FromQuery] GetRecentPatientsQuery query)
         {
             var result = await mediator.Send(query);
+            return result.ToActionResult();
+        }
+        [HttpGet("my-shift")]
+        [SwaggerOperation(
+    Summary = "Get my shift",
+    Description = "Retrieves the current logged-in receptionist shift details."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetMyShift()
+        {
+            var result = await mediator.Send(new GetMyShiftQuery());
+
+            return result.ToActionResult();
+        }
+
+        [HttpPost("request-shift-change")]
+        [SwaggerOperation(
+        Summary = "Request shift change",
+        Description = "Allows the receptionist to send a shift change request to the associated doctor."
+    )]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RequestShiftChange(
+        [FromBody] RequestShiftChangeCommand command, ShiftType shiftType)
+        {
+            command.RequestedShift = shiftType;
+            var result = await mediator.Send(command);
+            return result.ToActionResult();
+        }
+        [HttpGet("checked-in-appointments")]
+        [SwaggerOperation(
+    Summary = "Get checked-in appointments",
+    Description = "Returns all appointments that have been checked in and are waiting in the queue."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetCheckedInAppointments()
+        {
+            var result = await mediator.Send(new GetCheckedInAppointmentsQuery());
             return result.ToActionResult();
         }
     }

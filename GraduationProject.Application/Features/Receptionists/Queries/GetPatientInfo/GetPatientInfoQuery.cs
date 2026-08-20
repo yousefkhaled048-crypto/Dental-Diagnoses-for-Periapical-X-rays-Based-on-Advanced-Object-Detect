@@ -21,7 +21,7 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetPatien
     {
         public int PatientId { get; set; }
         public string PatientName { get; set; }
-
+        public int AppointmentId { get; set; }
         public string Status { get; set; }
 
         public string DoctorName { get; set; }

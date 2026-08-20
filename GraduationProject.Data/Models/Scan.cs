@@ -43,5 +43,14 @@ namespace GraduationProject.Data.Models
         // AI
         public AIStatus AIStatus { get; set; } = AIStatus.Pending;
         public AI_Report? AIReport { get; set; }
+        public ICollection<ScanDetection> Detections
+        { get; set; } = new List<ScanDetection>();
+        public ICollection<ScanReview> ScanReviews { get; set; }
+      = new List<ScanReview>();
+        public ICollection<TreatmentRecommendation>
+    TreatmentRecommendations
+        { get; set; }
+    = new List<TreatmentRecommendation>();
+        public string? AnnotatedImageUrl { get; set; }
     }
 }

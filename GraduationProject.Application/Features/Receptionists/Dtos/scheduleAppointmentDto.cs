@@ -8,6 +8,7 @@ namespace GraduationProject.Application.Features.Receptionists.Dtos
 {
     public class scheduleAppointmentDto
     {
+        public int PatientId { get; set; }
         public string PatientName { get; set; }
         public string DoctorName { get; set; }
         public string CurrentDate { get; set; }

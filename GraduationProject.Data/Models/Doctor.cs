@@ -19,6 +19,7 @@ namespace GraduationProject.Data.Models
         public string? ImageUrl { get; set; }
         public string? DoctorCertificate { get; set; } = null!;
         public int YearsOfExperience { get; set; }
+        public Gender? Gender { get; set; }
 
         // Address
         public string Country { get; set; }
@@ -41,7 +42,7 @@ namespace GraduationProject.Data.Models
         public double Rating { get; set; } = 0;
         public int RatingCount { get; set; } = 0;
 
-        public string? ClinicPhoneNumber { get; set; }
+       
 
         public string? Education { get; set; }
         public List<string>? Languages { get; set; }
@@ -49,6 +50,15 @@ namespace GraduationProject.Data.Models
         public Specialization Specialization { get; set; }
      
         public string SupervisingNumber { get; set; } = null!;
+
+
+        public string? ClinicEmail { get; set; }
+        public string? ClinicWebsite { get; set; }
+        public string? ClinicHours { get; set; }
+     
+       public List<string>? myGovernments { get; set; }
+
+        public string? ClinicPhoneNumber { get; set; }
 
         // Relations
         [ForeignKey(nameof(UserId))]
@@ -66,7 +76,15 @@ namespace GraduationProject.Data.Models
        public ICollection<Receptionist> Receptionists { get; set; } = new HashSet<Receptionist>();
         public ICollection<Patient> Patients { get; set; } = new HashSet<Patient>();
         public decimal? price { get; set; }
+        public ICollection<TrainingSession> TrainingSessions { get; set; }
+        = new List<TrainingSession>();
+
+        public ICollection<CaseStudy> CaseStudies { get; set; }
+            = new List<CaseStudy>();
         //public decimal? Price { get; set; }
+
+        public ICollection<ScanReview> ScanReviews { get; set; }
+       = new List<ScanReview>();
         public int YearsOfService { get; set; }
         public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
     }

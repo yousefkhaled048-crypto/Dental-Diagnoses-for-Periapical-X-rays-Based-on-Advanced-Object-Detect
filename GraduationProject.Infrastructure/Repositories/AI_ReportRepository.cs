@@ -16,7 +16,8 @@ namespace GraduationProject.Infrastructure.Repositories
 
         public async Task<int> labResultsCount(int patientId)
         {
-            return await _dbContext.AI_Reports.CountAsync(ww => ww.PredictionResult != null);
+            return 2;
+           // return await _dbContext.AI_Reports.CountAsync(ww => ww.PredictionResult != null);
         }
     }
 

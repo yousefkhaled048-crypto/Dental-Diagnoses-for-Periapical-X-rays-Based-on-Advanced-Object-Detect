@@ -112,7 +112,8 @@ namespace GraduationProject.Infrastructure.Services
                 ContentType = file.ContentType,
                 FileName = Path.GetFileNameWithoutExtension(file.FileName),
                 FileType = extension,
-                FileSize = file.Length
+                FileSize = file.Length,
+                FilePath = fullPath,
             };
 
             return Result<MediaDto>.Success(mediaDto);

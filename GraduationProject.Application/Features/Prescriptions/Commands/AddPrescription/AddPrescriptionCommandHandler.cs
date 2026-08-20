@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Data.Enums;
 using GraduationProject.Data.Models;
 using MediatR;
@@ -15,14 +16,21 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
 {
     public class AddPrescriptionCommandHandler : IRequestHandler<AddPrescriptionCommand, Result<int>>
     {
+        private readonly INotificationService notificationService;
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
 
-        public AddPrescriptionCommandHandler(IUnitOfWork unitOfWork,ICurrentUserService currentUserService)
+        public AddPrescriptionCommandHandler(INotificationService notificationService,
+            IUnitOfWork unitOfWork,ICurrentUserService currentUserService)
         {
+             this.notificationService= notificationService;
+            this.notificationService = notificationService;
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
         }
+
+   
+
         public  async Task<Result<int>> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
         {
             
@@ -34,6 +42,7 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
             var userId = currentUserService.UserId;
 
             var doctor = await unitOfWork.Doctors.Query()
+                .Include(x => x.User)
                 .FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
 
             if (doctor is null)
@@ -42,24 +51,29 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
 
           
             var patient = await unitOfWork.Patients.Query()
+                .Include(c => c.User)
                 .FirstOrDefaultAsync(x => x.PatientId == request.PatientId, cancellationToken);
 
             if (patient is null)
                 return Result<int>.Failure(ResultStatus.NotFound, "Patient not found");
-            var check = await unitOfWork.Appointments.Query()
-                .AnyAsync(x =>
-                    x.PatientId == request.PatientId &&
-                    x.DoctorId == doctor.DoctorId &&
-                    x.AppointmentStatus == AppointmentStatus.Completed &&
-                    !x.IsDeleted,
-                    cancellationToken);
-            if(!check)
-                return Result<int>.Failure(ResultStatus.Forbidden,
-                    "You can only prescribe to patients you have completed appointments with");
+            //var check = await unitOfWork.Appointments.Query()
+            //    .AnyAsync(x =>
+            //        x.PatientId == request.PatientId &&
+            //        x.DoctorId == doctor.DoctorId &&
+            //        x.AppointmentStatus == AppointmentStatus.Completed &&
+            //        !x.IsDeleted,
+            //        cancellationToken);
+            //if(!check)
+            //    return Result<int>.Failure(ResultStatus.Forbidden,
+            //        "You can only prescribe to patients you have completed appointments with");
 
 
-            
 
+            var medicalRecord = await unitOfWork.MedicalRecords.Query()
+                .FirstOrDefaultAsync(x => x.RecordId ==
+                request.MedicalRecordId, cancellationToken);
+            if(medicalRecord is null)
+                return Result<int>.Failure(ResultStatus.NotFound, "Medical record not found");
 
             if (request.Items == null || !request.Items.Any())
                 return Result<int>.Failure(ResultStatus.Failure,
@@ -89,7 +103,11 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
             {
                 PatientId = request.PatientId,
                 DoctorId = doctor.DoctorId,
+                    MedicalRecordId = request.MedicalRecordId,
                 Date = DateTime.UtcNow,
+                Diagnosis = request.Diagnosis,
+                Notes = request.Notes,
+                Status = PrescriptionStatus.Approved,
                 Items = request.Items.Select(item => new PrescriptionItem
                 {
                     MedicationName = item.MedicationName,
@@ -103,8 +121,14 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
           
             await unitOfWork.Prescriptions.AddAsync(prescription);
             await unitOfWork.SaveAsync();
-          
 
+
+            await notificationService.SendToUserAsync(
+                patient.UserId,
+                "New Prescription Added",
+                $"Dr. {doctor.User.FullName} added a new prescription for you.",
+                NotificationType.Prescription
+            );
             return Result<int>.Success(prescription.Id);
 
 

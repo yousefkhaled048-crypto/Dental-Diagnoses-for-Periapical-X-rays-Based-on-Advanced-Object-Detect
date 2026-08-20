@@ -17,13 +17,16 @@ namespace GraduationProject.Application.Features.Doctors.Commands.CreateDoctor
 {
     public class SubmitDoctorVerificationCommandHandler : IRequestHandler<SubmitDoctorVerificationCommand, Result<string>>
     {
+        private readonly IAuthService authService;
         private readonly IUnitOfWork unitOfWork;
         private readonly IFileServices fileServices;
         private readonly UserManager<User> userManager;
         //doctor-id
       
-        public SubmitDoctorVerificationCommandHandler(IUnitOfWork unitOfWork, IFileServices fileServices, UserManager<User> userManager, IHttpContextAccessor httpContextAccessor)
+        public SubmitDoctorVerificationCommandHandler( IAuthService authService,
+            IUnitOfWork unitOfWork, IFileServices fileServices, UserManager<User> userManager, IHttpContextAccessor httpContextAccessor)
         {
+            this.authService = authService;
             this.unitOfWork = unitOfWork;
             this.fileServices = fileServices;
             this.userManager = userManager;
@@ -52,16 +55,25 @@ namespace GraduationProject.Application.Features.Doctors.Commands.CreateDoctor
             doctor.ClinicLocation = request.ClinicAddress;
             doctor.Languages = request.Languages;
             doctor.price = request.ConsultationPrice;
-        
+            doctor.Gender = request.Gender;
            doctor.FullName=user.FullName;
-
+            doctor.ClinicEmail = request.ClinicEmail;
+            doctor.ClinicHours = request.ClinicHours;
+            doctor.ClinicWebsite = request.ClinicWebsite;
+            doctor.myGovernments = request.Governorates;
+            doctor.Country = request.Country;
+            doctor.City = request.City;
+            doctor.Education = request.Education;
+            doctor.About = request.About;
             var certResult = await SaveCertificateAsync(request.Certificate);
             if (!certResult.IsSuccess)
                 return Result<string>.Failure(ResultStatus.Failure, certResult.Error);
 
             doctor.DoctorCertificate = certResult.Value;
             await unitOfWork.SaveAsync();
-            return Result<string>.Success("Your verification documents have been reviewed by the admin. We will get back to you within 24 hours.");
+            var token = await authService.GenerateToken(user);
+            return Result<string>.Success("Your verification documents have been reviewed by the admin. You will receive a response within 24 hours. Please monitor your email for updates.");
+          
 
 
 

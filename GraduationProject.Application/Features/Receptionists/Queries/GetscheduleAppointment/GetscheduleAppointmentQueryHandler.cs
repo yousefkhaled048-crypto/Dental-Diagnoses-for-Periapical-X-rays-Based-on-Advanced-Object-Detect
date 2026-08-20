@@ -52,6 +52,7 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.Getschedu
 
             var dto = new scheduleAppointmentDto
             {
+                PatientId = appointment.PatientId,
                 PatientName = appointment.Patient.User.FirstName + " " + appointment.Patient.User.LastName,
                 DoctorName = appointment.Doctor.FullName!,
                 CurrentDate = appointment.ScheduleSlot.Date.ToString(),

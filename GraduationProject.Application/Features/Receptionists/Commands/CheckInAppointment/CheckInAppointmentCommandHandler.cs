@@ -165,6 +165,7 @@ namespace GraduationProject.Application.Features.Receptionists.Commands.CheckInA
                 .Include(x => x.Patient)
                 .ThenInclude(c => c.User)
                 .Include(x => x.Doctor)
+                .ThenInclude(c => c.User)
                 .FirstOrDefaultAsync(
                     a => a.AppointmentId == request.AppointmentId,
                     cancellationToken);

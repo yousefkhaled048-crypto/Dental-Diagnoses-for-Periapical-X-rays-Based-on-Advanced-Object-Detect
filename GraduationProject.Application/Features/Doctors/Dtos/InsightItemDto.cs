@@ -9,7 +9,10 @@ namespace GraduationProject.Application.Features.Doctors.Dtos
     public class InsightItemDto
     {
         public decimal Value { get; set; }
-        public  double Change { get; set; }
+
+        public decimal PreviousValue { get; set; }
+
+        public double Change { get; set; }
     }
 
     public class InsightsDto

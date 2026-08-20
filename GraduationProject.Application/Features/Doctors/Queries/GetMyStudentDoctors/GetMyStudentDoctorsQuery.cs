@@ -16,6 +16,7 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetMyStudentDoc
         public int StudentDoctorId { get; set; }
 
         public string StudentName { get; set; }
+        public string StudentEmail { get; set; }
 
         public string University { get; set; }
 

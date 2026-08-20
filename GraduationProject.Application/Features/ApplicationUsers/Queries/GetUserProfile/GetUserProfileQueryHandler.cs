@@ -2,7 +2,9 @@
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Features.ApplicationUsers.Dtos;
 using GraduationProject.Data.Identity;
+using GraduationProject.Data.Models;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -14,11 +16,14 @@ namespace GraduationProject.Application.Features.ApplicationUsers.Queries.GetUse
 {
     public class GetUserProfileQueryHandler : IRequestHandler<GetUserProfileQuery, Result<ApplicationUserDto>>
     {
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<User> userManager;
         private readonly ICurrentUserService currentUserService;
 
-        public GetUserProfileQueryHandler(UserManager<User> userManager, ICurrentUserService currentUserService)
+        public GetUserProfileQueryHandler(IHttpContextAccessor httpContextAccessor,
+            UserManager<User> userManager, ICurrentUserService currentUserService)
         {
+            this._httpContextAccessor = httpContextAccessor;
             this.userManager = userManager;
             this.currentUserService = currentUserService;
         }
@@ -43,7 +48,9 @@ namespace GraduationProject.Application.Features.ApplicationUsers.Queries.GetUse
                 Email = user.Email!,
                 PhoneNumber = user.PhoneNumber,
             
-                Roles = await userManager.GetRolesAsync(user)
+               ImageUrl = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{user.ImageUrl}"
             };
 
             return Result<ApplicationUserDto>.Success(userDto);

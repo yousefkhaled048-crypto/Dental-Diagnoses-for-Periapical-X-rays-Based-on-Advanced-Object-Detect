@@ -19,15 +19,7 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
                 .InclusiveBetween(1, 100)
                 .WithMessage("Page size must be between 1 and 100.");
 
-            RuleFor(x => x.DoctorName)
-                .MaximumLength(100)
-                .WithMessage("Doctor name cannot exceed 100 characters.")
-                .When(x => !string.IsNullOrEmpty(x.DoctorName));
-
-            RuleFor(x => x.PhoneNumber)
-                .Matches(@"^\+?\d{7,15}$")
-                .WithMessage("Phone number is not valid.")
-                .When(x => !string.IsNullOrEmpty(x.PhoneNumber));
+           
         }
     }
 }

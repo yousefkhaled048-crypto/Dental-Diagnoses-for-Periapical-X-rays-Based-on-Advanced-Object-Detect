@@ -88,8 +88,10 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetPatien
         .Select(x => new PatientQueueDto
         {
             Id = x.AppointmentId,
-            Name = x.Patient.User.FirstName + " " + x.Patient.User.LastName,
-            DoctorName = x.Doctor.FullName!,
+          PatientId = x.PatientId,
+         
+            PatientName = x.Patient.User.FirstName + " " + x.Patient.User.LastName,
+            DoctorName = x.Doctor.User.FullName,
             ArrivalTime = x.ArrivedAt,
             QueueNumber = x.QueueNumber ?? 0,
             Status = x.QueueStatus.ToString()!

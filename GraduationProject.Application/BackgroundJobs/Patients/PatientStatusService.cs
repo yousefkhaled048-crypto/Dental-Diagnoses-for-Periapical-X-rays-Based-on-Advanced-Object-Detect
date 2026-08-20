@@ -38,9 +38,29 @@ namespace GraduationProject.Application.BackgroundJobs.Patients
 
         //    await _unitOfWork.SaveAsync();
         //}
+        //public async Task UpdateInactivePatients(CancellationToken cancellationToken)
+        //{
+        //    var tenMinutesAgo = DateTime.Now.AddMinutes(-10);
+
+        //    var inactivePatients = await _unitOfWork.Patients.Query()
+        //        .Where(p => p.Status != PatientStatus.InActive)
+        //        .Where(p =>
+        //            !_unitOfWork.Appointments.Query().Any(a =>
+        //                a.PatientId == p.PatientId &&
+        //                a.AppointmentStatus != AppointmentStatus.Cancelled &&
+        //                a.CreatedAt >= tenMinutesAgo))
+        //        .ToListAsync(cancellationToken);
+
+        //    foreach (var patient in inactivePatients)
+        //    {
+        //        patient.Status = PatientStatus.InActive;
+        //    }
+
+        //    await _unitOfWork.SaveAsync();
+        //}
         public async Task UpdateInactivePatients(CancellationToken cancellationToken)
         {
-            var tenMinutesAgo = DateTime.Now.AddMinutes(-10);
+            var oneMonthAgo = DateTime.Now.AddMonths(-1);
 
             var inactivePatients = await _unitOfWork.Patients.Query()
                 .Where(p => p.Status != PatientStatus.InActive)
@@ -48,7 +68,7 @@ namespace GraduationProject.Application.BackgroundJobs.Patients
                     !_unitOfWork.Appointments.Query().Any(a =>
                         a.PatientId == p.PatientId &&
                         a.AppointmentStatus != AppointmentStatus.Cancelled &&
-                        a.CreatedAt >= tenMinutesAgo))
+                        a.CreatedAt >= oneMonthAgo))
                 .ToListAsync(cancellationToken);
 
             foreach (var patient in inactivePatients)

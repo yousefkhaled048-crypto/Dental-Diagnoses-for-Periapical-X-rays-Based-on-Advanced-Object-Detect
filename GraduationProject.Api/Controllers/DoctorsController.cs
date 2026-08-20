@@ -1,15 +1,23 @@
 ﻿using GraduationProject.Api.Common.Responses;
 using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Features.Doctors.Commands.ActivateReceptionist;
+using GraduationProject.Application.Features.Doctors.Commands.ApproveStudentDoctor;
 using GraduationProject.Application.Features.Doctors.Commands.AssignSupervisor;
+using GraduationProject.Application.Features.Doctors.Commands.CancelAppointment;
 using GraduationProject.Application.Features.Doctors.Commands.CreateDoctorBreak;
 using GraduationProject.Application.Features.Doctors.Commands.CreateReceptionist;
 using GraduationProject.Application.Features.Doctors.Commands.DeactivateReceptionist;
+using GraduationProject.Application.Features.Doctors.Commands.RejectShiftChange;
+using GraduationProject.Application.Features.Doctors.Commands.RejectStudentDoctor;
+using GraduationProject.Application.Features.Doctors.Commands.UpdateConsultationPrice;
 using GraduationProject.Application.Features.Doctors.Commands.UpdateDoctorProfile;
+using GraduationProject.Application.Features.Doctors.Commands.UpdateReceptionistShift;
 using GraduationProject.Application.Features.Doctors.Dtos;
+using GraduationProject.Application.Features.Doctors.Queries.GetAppointmentDetails;
+using GraduationProject.Application.Features.Doctors.Queries.GetConsultationPrice;
+using GraduationProject.Application.Features.Doctors.Queries.GetDoctorAppointmentsDashboard;
 using GraduationProject.Application.Features.Doctors.Queries.GetDoctorDashboard;
 using GraduationProject.Application.Features.Doctors.Queries.GetDoctorProfile;
-using GraduationProject.Application.Features.Doctors.Queries.GetDoctorProfileForPatient;
 using GraduationProject.Application.Features.Doctors.Queries.GetDoctorStatistics;
 using GraduationProject.Application.Features.Doctors.Queries.GetDoctorTodaySummary;
 using GraduationProject.Application.Features.Doctors.Queries.GetInsights;
@@ -19,14 +27,20 @@ using GraduationProject.Application.Features.Doctors.Queries.GetPatientInfo;
 using GraduationProject.Application.Features.Doctors.Queries.GetPatientMedicalHistory;
 using GraduationProject.Application.Features.Doctors.Queries.GetPatients;
 using GraduationProject.Application.Features.Doctors.Queries.GetPendingScans;
+
+//using GraduationProject.Application.Features.Doctors.Queries.GetPendingScans;
 using GraduationProject.Application.Features.Doctors.Queries.GetRecentPatients;
 using GraduationProject.Application.Features.Doctors.Queries.GetRecentReports;
 using GraduationProject.Application.Features.Doctors.Queries.GetReceptionistAccessControl;
+using GraduationProject.Application.Features.Doctors.Queries.GetReceptionistByEmail;
 using GraduationProject.Application.Features.Doctors.Queries.GetSupervisingRequestById;
 using GraduationProject.Application.Features.Doctors.Queries.GetTodayAppointments;
 using GraduationProject.Application.Features.Doctors.Queries.GetWeeklySchedule;
 using GraduationProject.Application.Features.Patients.Dtos;
-using GraduationProject.Application.Features.Scans.Dtos;
+using GraduationProject.Application.Features.StudentDoctors.Queries.GetDoctorStudentDoctorsPatients;
+
+//using GraduationProject.Application.Features.Scans.Dtos;
+using GraduationProject.Data.Enums;
 using GraduationProject.Data.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -84,7 +98,7 @@ namespace GraduationProject.Api.Controllers
           Summary = "Get pending scans",
           Description = "Returns all pending scans that need review by the logged-in doctor."
       )]
-        [ProducesResponseType(typeof(Result<List<ScanDto>>), StatusCodes.Status200OK)]
+        //[ProducesResponseType(typeof(Result<List<ScanDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetPendingScans()
         {
@@ -163,20 +177,7 @@ namespace GraduationProject.Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpGet("{doctorId}")]
-        [SwaggerOperation(
-    Summary = "Get doctor profile for patient",
-    Description = "Returns full doctor profile details for patient view."
-)]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetDoctorProfileForPatient(int doctorId)
-        {
-            var result = await mediator.Send(new GetDoctorProfileForPatientQuery(doctorId));
-            return result.ToActionResult();
-        }
+      
 
         [HttpPost("add-receptionist")]
         [Authorize(Roles = "Doctor")]
@@ -336,6 +337,176 @@ namespace GraduationProject.Api.Controllers
         public async Task<IActionResult> Create([FromBody] CreateDoctorBreakCommand command)
         {
             var result = await mediator.Send(command);
+
+            return result.ToActionResult();
+        }
+
+
+        [HttpPatch("consultation-price")]
+        [SwaggerOperation(
+    Summary = "Update consultation price",
+    Description = "Updates the consultation price for doctors."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> UpdateConsultationPrice([FromBody] UpdateConsultationPriceCommand command)
+        {
+            var result = await mediator.Send(command);
+
+            return result.ToActionResult();
+        }
+        [HttpGet("consultation-price")]
+        [SwaggerOperation(
+    Summary = "Get consultation price",
+    Description = "Retrieves the current consultation price."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetConsultationPrice()
+        {
+            var result = await mediator.Send(new GetConsultationPriceQuery());
+
+            return result.ToActionResult();
+        }
+
+        [HttpPost("approve-student-doctor")]
+        [SwaggerOperation(
+    Summary = "Approve student doctor",
+    Description = "Approves a student doctor and activates their account."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> ApproveStudentDoctor([FromBody] ApproveStudentDoctorCommand command)
+        {
+            var result = await mediator.Send(command);
+
+            return result.ToActionResult();
+        }
+        [HttpPost("reject-student-doctor")]
+        [SwaggerOperation(
+    Summary = "Reject student doctor",
+    Description = "Rejects a student doctor application and marks it as rejected."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> RejectStudentDoctor([FromBody] RejectStudentDoctorCommand command)
+        {
+            var result = await mediator.Send(command);
+
+            return result.ToActionResult();
+        }
+
+        [HttpPatch("update-receptionist-shift")]
+        [SwaggerOperation(
+          Summary = "Update receptionist shift",
+          Description = "Doctor can update shift only for their own receptionists"
+      )]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateReceptionistShift(
+          [FromBody] UpdateReceptionistShiftCommand command,ShiftType shiftType)
+        {
+            command.RequestedShift = shiftType;
+            var result = await mediator.Send(command);
+            return result.ToActionResult();
+        }
+        [HttpGet("receptionist-by-email")]
+        [SwaggerOperation(
+          Summary = "Get receptionist by email",
+          Description = "Returns receptionist (Id, Email, Name) but only if assigned to the logged-in doctor"
+      )]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> GetReceptionistByEmail(
+          [FromQuery] GetReceptionistByEmailQuery query)
+        {
+            var result = await mediator.Send(query);
+            return result.ToActionResult();
+        }
+        [HttpPost("reject-shift-change")]
+        [SwaggerOperation(
+           Summary = "Reject shift change request",
+           Description = "Doctor rejects receptionist shift change request and sends notification"
+       )]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> RejectShiftChange(
+           [FromBody] RejectShiftChangeCommand command)
+        {
+            var result = await mediator.Send(command);
+            return result.ToActionResult();
+        }
+        [HttpGet("appointments-dashboard")]
+        [SwaggerOperation(
+    Summary = "Get doctor appointments dashboard",
+    Description = "Returns doctor appointments dashboard statistics and paginated appointments list with filtering options"
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetAppointmentsDashboard(
+    [FromQuery] GetDoctorAppointmentsDashboardQuery query)
+        {
+            var result = await mediator.Send(query);
+            return result.ToActionResult();
+        }
+        [HttpGet("appointments/{appointmentId}")]
+        [SwaggerOperation(
+    Summary = "Get appointment details",
+    Description = "Returns detailed information about a specific appointment"
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetAppointmentDetails(
+    int appointmentId)
+        {
+            var result = await mediator.Send(
+                new GetDoctorAppointmentDetailsQuery
+                {
+                    AppointmentId = appointmentId
+                });
+
+            return result.ToActionResult();
+        }
+        [HttpPost("cancel-appointment")]
+        [SwaggerOperation(
+    Summary = "Cancel appointment",
+    Description = "Allows a doctor to cancel an appointment and notify the patient"
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> CancelAppointment(
+    [FromBody] DoctorCancelAppointmentCommand command)
+        {
+            var result = await mediator.Send(command);
+            return result.ToActionResult();
+        }
+
+        [HttpGet("doctors-studetndoctor-prescriptions")]
+        [SwaggerOperation(
+          Summary = "Get doctor student doctors patients",
+          Description = "Returns all student doctors under the logged-in doctor with their patients and prescriptions"
+      )]
+        [ProducesResponseType(
+          typeof(Result<List<DoctorStudentDoctorsPatientsDto>>),
+          StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetDoctorStudentDoctorsPatients()
+        {
+            var result = await mediator.Send(
+                new GetStudentDoctorsPrescriptionsQuery());
 
             return result.ToActionResult();
         }

@@ -13,6 +13,11 @@ namespace GraduationProject.Application.Features.Scans.Commands.AddReviewScan
         public int ScanId { get; set; }
 
         public string Findings { get; set; } = null!;
-        public string Recommendations { get; set; } = null!;
+
+        public string Diagnosis { get; set; } = null!;
+
+        public string? Notes { get; set; }
+
+        public string? Recommendations { get; set; }
     }
 }

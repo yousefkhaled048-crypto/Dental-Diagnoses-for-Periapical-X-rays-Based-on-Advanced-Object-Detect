@@ -1,8 +1,8 @@
 ﻿using GraduationProject.Api.Common.Responses;
 using GraduationProject.Application.Common.PaginatedResults;
 using GraduationProject.Application.Common.Results;
-using GraduationProject.Application.Features.Appointments.Commands.AddAppointment;
-using GraduationProject.Application.Features.Appointments.Commands.CancelAppointment;
+//using GraduationProject.Application.Features.Appointments.Commands.AddAppointment;
+
 //using GraduationProject.Application.Features.Appointments.Commands.CheckInAppointment;
 //using GraduationProject.Application.Features.Appointments.Commands.CompleteAppointment;
 //using GraduationProject.Application.Features.Appointments.Commands.ConfirmAppointment;
@@ -73,20 +73,7 @@ namespace GraduationProject.Api.Controllers
         }
 
 
-        [HttpPost()]
-        [SwaggerOperation(
-          Summary = "Book an appointment",
-          Description = "Allows a patient to book an available schedule slot."
-      )]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> BookAppointment([FromBody] AddAppointmentCommand command, [FromQuery] AppointmentType appointmentType)
-        {
-            command.appointmentType = appointmentType;
-            var result = await mediator.Send(command);
-            return result.ToActionResult();
-        }
+     
 
         [HttpPut("{id}")]
         [SwaggerOperation(
@@ -155,28 +142,28 @@ namespace GraduationProject.Api.Controllers
             return result.ToActionResult();
         }
 
-        [HttpPatch("{id}/cancel")]
-        [Authorize(Roles = "Patient")]
-        [SwaggerOperation(
-    Summary = "Cancel my appointment (Patient)",
-    Description = "Allows the logged-in patient to cancel their own appointment only."
-)]
-        [ProducesResponseType(typeof(Result<string>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<IActionResult> CancelAppointment(int id)
-        {
+//        [HttpPatch("{id}/cancel")]
+//        [Authorize(Roles = "Patient")]
+//        [SwaggerOperation(
+//    Summary = "Cancel my appointment (Patient)",
+//    Description = "Allows the logged-in patient to cancel their own appointment only."
+//)]
+//        [ProducesResponseType(typeof(Result<string>), StatusCodes.Status200OK)]
+//        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+//        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+//        [ProducesResponseType(StatusCodes.Status404NotFound)]
+//        [ProducesResponseType(StatusCodes.Status409Conflict)]
+//        public async Task<IActionResult> CancelAppointment(int id)
+//        {
            
           
 
-            var command = new CancelAppointmentCommand(id);
+//            var command = new CancelAppointmentCommand(id);
 
-            var result = await mediator.Send(command);
+//            var result = await mediator.Send(command);
 
-            return result.ToActionResult();
-        }
+//            return result.ToActionResult();
+//        }
 
        
 

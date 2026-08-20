@@ -52,11 +52,15 @@ namespace GraduationProject.Application.Features.Doctors.Commands.AssignSupervis
                 return Result<string>.Failure(ResultStatus.NotFound, "Student doctor not found.");
             if (studentDoctor.SupervisingNumber != doctor.SupervisingNumber)
                 return Result<string>.Failure(ResultStatus.Forbidden, "You are not the supervisor of this student doctor.");
+            if (!studentDoctor.IsApproved)
+                return Result<string>.Failure(ResultStatus.Failure, "Student doctor is not approved yet.");
+            if(studentDoctor.DoctorId != null)
+                return Result<string>.Failure(ResultStatus.Conflict, "This student doctor is already assigned to a doctor.");
             studentDoctor.DoctorId = doctor.DoctorId;
             var user = await userManager.FindByIdAsync(studentDoctor.UserId.ToString());
             if (user == null)
                 return Result<string>.Failure(ResultStatus.NotFound, "Associated user not found.");
-            await userManager.RemoveFromRoleAsync(user,"Patient");
+            await userManager.RemoveFromRoleAsync(user, "STUDENT_DOCTOR_PENDING");
             await userManager.AddToRoleAsync(user, "StudentDoctor");
 
             studentDoctor.ClinicLocation = request.ClinicLocation;

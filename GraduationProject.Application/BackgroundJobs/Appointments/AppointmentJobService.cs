@@ -1,6 +1,8 @@
 ﻿using GraduationProject.Application.Contracts.ExternalServices;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Data.Enums;
+using GraduationProject.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -12,11 +14,15 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
 {
     public class AppointmentJobService : IAppointmentJobService
     {
+        private readonly INotificationService notificationService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEmailService emailService;
 
-        public AppointmentJobService(IUnitOfWork unitOfWork, IEmailService emailService)
+        public AppointmentJobService(INotificationService notificationService,
+            
+            IUnitOfWork unitOfWork, IEmailService emailService)
         {
+            this.notificationService = notificationService;
             this._unitOfWork = unitOfWork;
             this.emailService = emailService;
         }
@@ -33,6 +39,68 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
 
 
         }
+        //public async Task MarkNoShowAppointments(CancellationToken cancellationToken)
+        //{
+        //    var now = DateTime.Now;
+
+        //    var appointments = await _unitOfWork.Appointments.Query()
+        //        .Include(x => x.ScheduleSlot)
+        //        .Where(x =>
+        //            x.AppointmentStatus == AppointmentStatus.Confirmed &&
+        //            x.IsCheckedIn == false)
+        //        .ToListAsync(cancellationToken);
+
+        //    foreach (var appt in appointments)
+        //    {
+        //        var slotDateTime = appt.ScheduleSlot.Date
+        //            .ToDateTime(appt.ScheduleSlot.StartTime);
+
+        //        if (slotDateTime.AddMinutes(5) < now)
+        //        {
+        //            appt.AppointmentStatus = AppointmentStatus.NoShow;
+        //        }
+        //    }
+
+        //    await _unitOfWork.SaveAsync();
+        //}
+
+        //public async Task SendUpcomingAppointmentReminders(CancellationToken cancellationToken)
+        //{
+        //    var now = DateTime.Now;
+        //    var targetTime = now.AddMinutes(3);
+
+        //    var appointments = await _unitOfWork.Appointments.Query()
+        //        .Include(x => x.Patient)
+        //            .ThenInclude(p => p.User)
+        //        .Include(x => x.ScheduleSlot)
+        //        .Where(x =>
+        //            x.AppointmentStatus == AppointmentStatus.Confirmed &&
+        //            x.IsReminderSent == false)
+        //        .ToListAsync(cancellationToken);
+
+        //    foreach (var appt in appointments)
+        //    {
+        //        var slotDateTime = appt.ScheduleSlot.Date
+        //            .ToDateTime(appt.ScheduleSlot.StartTime);
+
+
+        //        if (slotDateTime <= targetTime && slotDateTime > now)
+        //        {
+        //            var email = appt.Patient.User.Email;
+
+        //            await emailService.SendEmailAsync(
+        //                email,
+        //                "Appointment Reminder",
+        //                $"Your appointment is at {slotDateTime:hh:mm tt}");
+
+
+
+        //            appt.IsReminderSent = true;
+        //        }
+        //    }
+
+        //    await _unitOfWork.SaveAsync();
+        //}
         public async Task MarkNoShowAppointments(CancellationToken cancellationToken)
         {
             var now = DateTime.Now;
@@ -49,7 +117,8 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
                 var slotDateTime = appt.ScheduleSlot.Date
                     .ToDateTime(appt.ScheduleSlot.StartTime);
 
-                if (slotDateTime.AddMinutes(5) < now)
+                // لو عدى 10 دقائق بعد ميعاد الحجز
+                if (slotDateTime.AddMinutes(10) < now)
                 {
                     appt.AppointmentStatus = AppointmentStatus.NoShow;
                 }
@@ -57,11 +126,10 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
 
             await _unitOfWork.SaveAsync();
         }
-
         public async Task SendUpcomingAppointmentReminders(CancellationToken cancellationToken)
         {
             var now = DateTime.Now;
-            var targetTime = now.AddMinutes(3);
+            var targetTime = now.AddHours(2);
 
             var appointments = await _unitOfWork.Appointments.Query()
                 .Include(x => x.Patient)
@@ -77,7 +145,6 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
                 var slotDateTime = appt.ScheduleSlot.Date
                     .ToDateTime(appt.ScheduleSlot.StartTime);
 
-               
                 if (slotDateTime <= targetTime && slotDateTime > now)
                 {
                     var email = appt.Patient.User.Email;
@@ -85,7 +152,7 @@ namespace GraduationProject.Application.BackgroundJobs.Appointments
                     await emailService.SendEmailAsync(
                         email,
                         "Appointment Reminder",
-                        $"Your appointment is at {slotDateTime:hh:mm tt}");
+                        $"Your appointment is in 2 hours at {slotDateTime:hh:mm tt}");
 
                     appt.IsReminderSent = true;
                 }

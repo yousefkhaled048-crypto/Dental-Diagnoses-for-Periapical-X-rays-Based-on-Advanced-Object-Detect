@@ -2,9 +2,10 @@
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
 using GraduationProject.Application.Contracts.Services;
-using GraduationProject.Application.Features.Scans.Dtos;
+//using GraduationProject.Application.Features.Scans.Dtos;
 using GraduationProject.Data.Enums;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,46 +15,80 @@ using System.Threading.Tasks;
 
 namespace GraduationProject.Application.Features.Doctors.Queries.GetPendingScans
 {
-    public class GetPendingScansQueryHandler : IRequestHandler<GetPendingScansQuery, Result<List<ScanDto>>>
+    public class GetPendingScansQueryHandler
+       : IRequestHandler<GetPendingScansQuery, Result<List<PendingScanDto>>>
     {
-        private readonly INotificationService notificationService;
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public GetPendingScansQueryHandler(INotificationService notificationService,   IUnitOfWork unitOfWork,ICurrentUserService currentUserService)
+        public GetPendingScansQueryHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService,
+            IHttpContextAccessor httpContextAccessor)
         {
-            this.notificationService = notificationService;
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
+            this._httpContextAccessor = httpContextAccessor;
         }
-        public async Task<Result<List<ScanDto>>> Handle(GetPendingScansQuery request, CancellationToken cancellationToken)
+
+        public async Task<Result<List<PendingScanDto>>> Handle(
+            GetPendingScansQuery request,
+            CancellationToken cancellationToken)
         {
             if (!currentUserService.IsAuthenticated)
-                return Result<List<ScanDto>>.Failure(ResultStatus.Unauthorized, "Unauthorized access. Please log in");
-            var userId = currentUserService.UserId;
+            {
+                return Result<List<PendingScanDto>>.Failure(
+                    ResultStatus.Unauthorized,
+                    "Unauthorized");
+            }
+
             var doctor = await unitOfWork.Doctors.Query()
-                .FirstOrDefaultAsync(x => x.UserId == userId
-                , cancellationToken);
-            if (doctor is null)
-                return Result<List<ScanDto>>.Failure(ResultStatus.NotFound, "Doctor profile not found");
+                .FirstOrDefaultAsync(
+                    x => x.UserId == currentUserService.UserId,
+                    cancellationToken);
 
-            var pendingScansDto = await unitOfWork.Scans.Query()
-                .Where(x => x.DoctorId == doctor.DoctorId
-                && !x.IsDeleted
-                && x.Status == ScanStatus.Pending)
-                .Select(x => new ScanDto
+            if (doctor == null)
+            {
+                return Result<List<PendingScanDto>>.Failure(
+                    ResultStatus.NotFound,
+                    "Doctor not found");
+            }
+
+            var scans = await unitOfWork.Scans.Query()
+                .Include(x => x.Patient).ThenInclude(c => c.User)
+                .Include(x => x.Detections)
+                .Where(x =>
+                    x.DoctorId == doctor.DoctorId &&
+                    (x.Status == ScanStatus.Pending ||
+                     x.Status == ScanStatus.InProgress))
+                .OrderByDescending(x => x.UploadedAt)
+                .Select(x => new PendingScanDto
                 {
-                    Id = x.Id,
-                    PatientName = x.Patient.User.FullName,
-                    ScanType = x.ScanType.ToString(),
-                    UploadedAt = x.UploadedAt
-                }).ToListAsync(cancellationToken);
+                    ScanId = x.Id,
+                    PatientId = x.PatientId,
+                    PatientName =
+                      x.Patient.User.FullName,
 
-            await notificationService.SendToUserAsync(doctor.UserId,
-                 "Pending Scan Alert",
-                  "You have scans pending review.",
-     NotificationType.Warning);
-            return Result<List<ScanDto>>.Success(pendingScansDto);  
+                    ScanType = x.ScanType.ToString(),
+
+                    Priority = x.Priority.ToString(),
+
+                    Status = x.Status.ToString(),
+
+                    UploadedAt = x.UploadedAt,
+
+                    FileUrl = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{x.FileUrl}",
+
+                  
+
+                   
+                })
+                .ToListAsync(cancellationToken);
+
+            return Result<List<PendingScanDto>>.Success(scans);
         }
     }
 }

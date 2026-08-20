@@ -8,10 +8,12 @@ using System.Threading.Tasks;
 
 namespace GraduationProject.Application.Features.FeedBacks.Commands.CreateFeedback
 {
-    public class CreateFeedbackCommand : IRequest<Result<int>>
+    public class CreateFeedbackCommand : IRequest<Result<string>>
     {
-        public int DoctorId { get; set; }
+        public int AppointmentId { get; set; }
+
         public int Rating { get; set; }
-        public string Comment { get; set; }
+
+        public string Comment { get; set; } = string.Empty;
     }
 }

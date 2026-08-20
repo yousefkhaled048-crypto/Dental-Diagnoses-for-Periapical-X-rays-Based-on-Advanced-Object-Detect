@@ -56,7 +56,7 @@ namespace GraduationProject.Application.Features.StudentDoctors.Commands.CreateS
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 return Result<string>.Failure(ResultStatus.ValidationError, errors);
             }
-            await userManager.AddToRoleAsync(user, "Patient");
+            await userManager.AddToRoleAsync(user, "STUDENT_DOCTOR_PENDING");
             var code = new Random().Next(100000, 999999).ToString();
 
             var emailVerification = new EmailVerification

@@ -81,7 +81,11 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetRecept
             {
                 Appointments = appointmentsCount,
                 InQueue = inQueueCount,
-                TotalPatients = totalPatients
+                TotalPatients = totalPatients,
+                DoctorPrice =(decimal) await unitOfWork.Doctors.Query()
+                    .Where(d => d.DoctorId == receptionist.DoctorId)
+                    .Select(d => d.price)
+                    .FirstOrDefaultAsync(cancellationToken)
             };
 
             return Result<ReceptionistDashboardDto>.Success(result);

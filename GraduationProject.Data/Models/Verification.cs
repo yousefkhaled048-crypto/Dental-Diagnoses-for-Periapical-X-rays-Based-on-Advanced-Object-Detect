@@ -9,6 +9,7 @@ namespace GraduationProject.Data.Models
 {
     public class Verification
     {
+     
         public int VerificationId { get; set; }
         public string? LicenseNumber { get; set; }
         public string ImageUlr { get; set; }

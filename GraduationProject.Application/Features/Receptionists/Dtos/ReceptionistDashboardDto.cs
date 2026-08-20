@@ -11,5 +11,6 @@ namespace GraduationProject.Application.Features.Receptionists.Dtos
         public int Appointments { get; set; }
         public int InQueue { get; set; }
         public int TotalPatients { get; set; }
+    public decimal DoctorPrice { get; set; }
     }
 }

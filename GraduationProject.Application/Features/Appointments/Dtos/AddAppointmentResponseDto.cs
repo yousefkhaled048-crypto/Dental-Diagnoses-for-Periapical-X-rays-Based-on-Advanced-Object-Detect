@@ -10,7 +10,7 @@ namespace GraduationProject.Application.Features.Appointments.Dtos
     public class AddAppointmentResponseDto
     {
         public int AppointmentId { get; set; }
-
+        public string DoctorName { get; set; } = string.Empty;  
         public int PatientId { get; set; }
 
         public int ScheduleSlotId { get; set; }

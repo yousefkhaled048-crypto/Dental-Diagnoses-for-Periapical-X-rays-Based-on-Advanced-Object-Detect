@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Data.Enums;
 using GraduationProject.Data.Identity;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Runtime.CompilerServices;
 
 namespace GraduationProject.Data.Models
 {
@@ -38,14 +39,22 @@ namespace GraduationProject.Data.Models
         public DateTime? VerifiedAt { get; set; } 
 		public string? VerifiedBy { get; set; }
 		public string? RejectionReason { get; set; }
-
-		  public string ? SupervisingNumber { get; set; }
+		public bool IsApproved { get; set; } = false;
+        public string ? SupervisingNumber { get; set; }
         public ICollection<medicalRecord> MedicalRecords { get; set; } = new List<medicalRecord>();
 
 		public ICollection<AI_Report> AIReports { get; set; } = new List<AI_Report>();
 
 		public ICollection<Verification> Verifications { get; set; } = new List<Verification>();
+        public ICollection<TrainingSession> TrainingSessions { get; set; }
+    = new List<TrainingSession>();
+        public ICollection<TrainingSessionView> TrainingSessionViews { get; set; }
+       = new List<TrainingSessionView>();
 
-		public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
+        public ICollection<CaseStudyView> CaseStudyViews { get; set; }
+            = new List<CaseStudyView>();
+        public ICollection<PatientCaseAssignment> PatientAssignments { get; set; }
+    = new List<PatientCaseAssignment>();
+        public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 	}
 }

@@ -1,4 +1,5 @@
 ﻿using GraduationProject.Application.Common.Results;
+using GraduationProject.Data.Enums;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace GraduationProject.Application.Features.Doctors.Commands.CreateDoctor
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public string Password { get; set; }
+       
         public string ConfirmPassword { get; set; }
         
     }

@@ -2,6 +2,7 @@
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
 using GraduationProject.Data.Enums;
+using GraduationProject.Data.Models;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -17,59 +18,110 @@ namespace GraduationProject.Application.Features.Scans.Commands.AddReviewScan
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
 
-        public AddReviewScanCommandHandler(IUnitOfWork unitOfWork,ICurrentUserService currentUserService)
+        public AddReviewScanCommandHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService)
         {
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
         }
-        public async Task<Result<string>> Handle(AddReviewScanCommand request, CancellationToken cancellationToken)
+
+        public async Task<Result<string>> Handle(
+            AddReviewScanCommand request,
+            CancellationToken cancellationToken)
         {
+            #region Auth
+
             if (!currentUserService.IsAuthenticated)
-                return Result<string>.Failure(ResultStatus.Unauthorized, "Unauthorized access. Please log in");
-            var userId = currentUserService.UserId;
-            var doctor = await unitOfWork.Doctors.Query()
-                .FirstOrDefaultAsync(x => x.UserId == userId
-                , cancellationToken);
-            if (doctor is null)
-                return Result<string>.Failure(ResultStatus.NotFound, "Doctor profile not found");
-
-            var scan = await unitOfWork.Scans.Query()
-                .FirstOrDefaultAsync(x => x.Id == request.ScanId
-                && x.DoctorId == doctor.DoctorId
-                && !x.IsDeleted
-                ,cancellationToken);
-            if(scan is null)
-               return Result<string>.Failure(ResultStatus.NotFound, "Scan not found");
-
-            switch (scan.Status)
             {
-                case ScanStatus.Pending:
-                    return Result<string>.Failure(ResultStatus.Conflict,
-                        "Scan must be started first before reviewing");
-
-                case ScanStatus.InProgress:
-               
-                    break;
-
-                case ScanStatus.Reviewed:
-                    return Result<string>.Failure(ResultStatus.Conflict,
-                        "Scan already reviewed");
-
-                case ScanStatus.Rejected:
-                    return Result<string>.Failure(ResultStatus.Conflict,
-                        "Rejected scan cannot be reviewed. Please request re-upload");
-
-                default:
-                    return Result<string>.Failure(ResultStatus.Failure,
-                        "Invalid scan status");
+                return Result<string>.Failure(
+                    ResultStatus.Unauthorized,
+                    "Unauthorized");
             }
 
-            scan.Findings = request.Findings;
-            scan.Recommendations = request.Recommendations;
-            scan.Status = ScanStatus.Reviewed;
+            #endregion
+
+            #region Doctor
+
+            var doctor = await unitOfWork.Doctors.Query()
+                .FirstOrDefaultAsync(
+                    x => x.UserId == currentUserService.UserId,
+                    cancellationToken);
+
+            if (doctor == null)
+            {
+                return Result<string>.Failure(
+                    ResultStatus.NotFound,
+                    "Doctor not found");
+            }
+
+            #endregion
+
+            #region Scan
+
+            var scan = await unitOfWork.Scans.Query()
+                .FirstOrDefaultAsync(
+                    x => x.Id == request.ScanId
+                      && x.DoctorId == doctor.DoctorId,
+                    cancellationToken);
+
+            if (scan == null)
+            {
+                return Result<string>.Failure(
+                    ResultStatus.NotFound,
+                    "Scan not found");
+            }
+
+            #endregion
+
+            #region Check Existing Review
+
+            var existingReview =
+                await unitOfWork.ScanReviews.Query()
+                .FirstOrDefaultAsync(
+                    x => x.ScanId == scan.Id,
+                    cancellationToken);
+
+            if (existingReview != null)
+            {
+                return Result<string>.Failure(
+                    ResultStatus.Failure,
+                    "This scan already has a review");
+            }
+
+            #endregion
+
+            #region Create Review
+
+            var review = new ScanReview
+            {
+                ScanId = scan.Id,
+                DoctorId = doctor.DoctorId,
+
+                Finding = request.Findings,
+                Diagnosis = request.Diagnosis,
+
+                Notes = request.Notes,
+                Recommendations = request.Recommendations,
+
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await unitOfWork.ScanReviews.AddAsync(review);
+
+            #endregion
+
+            #region Update Scan Status
+
+            scan.Status = ScanStatus.Complete;
+
+            #endregion
+
             await unitOfWork.SaveAsync();
 
-            return Result<string>.Success("Scan reviewed successfully");
+            return Result<string>.Success(
+                "Scan reviewed successfully");
         }
     }
 }
+

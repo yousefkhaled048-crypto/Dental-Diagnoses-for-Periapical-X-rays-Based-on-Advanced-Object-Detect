@@ -20,9 +20,7 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
 
         public AppointmentStatus? Status { get; set; }
 
-        public string? DoctorName { get; set; }
-
-        public string? PhoneNumber { get; set; }
+       
     }
     public class AppointmentDetailsDto
     {
@@ -61,6 +59,7 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
         public string? Email { get; set; }
         public string? Image { get; set; }
         public List<string> Languages { get; set; } = new();
+        public List<string> Governments { get; set; } = new();
     }
     public class ClinicDto
     {
@@ -70,7 +69,8 @@ namespace GraduationProject.Application.Features.Patients.Queries.GetMyAppointme
         public string  ? Phone { get; set; }
         public string? Email { get; set; }
         public string? Website { get; set; }
-        public string? Hours { get; set; }             
+        public string? Hours { get; set; }   
+        
         public List<string> Facilities { get; set; } = new();
     }
     public class PatientDtoo

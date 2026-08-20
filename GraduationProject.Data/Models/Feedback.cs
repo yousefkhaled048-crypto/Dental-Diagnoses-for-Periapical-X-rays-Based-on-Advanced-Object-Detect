@@ -17,6 +17,7 @@ namespace GraduationProject.Data.Models
         // FK
         [ForeignKey("Patient")]
         public int PatientId { get; set; }
+        public int AppointmentId { get; set; }
         public Patient Patient { get; set; }
         [ForeignKey("Doctor")]
 

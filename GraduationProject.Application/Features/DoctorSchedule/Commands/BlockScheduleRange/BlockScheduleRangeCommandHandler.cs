@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Data.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +16,15 @@ namespace GraduationProject.Application.Features.DoctorSchedule.Commands.BlockSc
     public class BlockScheduleRangeCommandHandler : IRequestHandler<BlockScheduleRangeCommand, Result<string>>
     {
         private readonly IUnitOfWork unitOfWork;
+        private readonly INotificationService notificationService;
         private readonly ICurrentUserService currentUserService;
 
-        public BlockScheduleRangeCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        public BlockScheduleRangeCommandHandler(IUnitOfWork unitOfWork,
+            INotificationService notificationService
+            , ICurrentUserService currentUserService)
         {
             this.unitOfWork = unitOfWork;
+            this.notificationService = notificationService;
             this.currentUserService = currentUserService;
         }
         public async Task<Result<string>> Handle(BlockScheduleRangeCommand request, CancellationToken cancellationToken)

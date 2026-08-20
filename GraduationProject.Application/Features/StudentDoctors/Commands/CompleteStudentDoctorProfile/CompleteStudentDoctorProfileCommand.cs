@@ -20,4 +20,5 @@ namespace GraduationProject.Application.Features.StudentDoctors.Commands.Complet
         public IFormFile CertificateFile { get; set; }
         public IFormFile Image { get; set; }
     }
+    
 }

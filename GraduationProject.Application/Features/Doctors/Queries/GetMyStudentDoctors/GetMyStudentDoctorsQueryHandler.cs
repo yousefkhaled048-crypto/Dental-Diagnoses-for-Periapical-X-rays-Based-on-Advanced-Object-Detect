@@ -40,6 +40,7 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetMyStudentDoc
                 {
                     StudentDoctorId = x.StudentDoctorId,
                     StudentName = x.User.FullName,
+                    StudentEmail = x.User.Email!,
                     NationalId = x.NationalId,
                     University = x.University,
                     Status = x.Status.ToString(),

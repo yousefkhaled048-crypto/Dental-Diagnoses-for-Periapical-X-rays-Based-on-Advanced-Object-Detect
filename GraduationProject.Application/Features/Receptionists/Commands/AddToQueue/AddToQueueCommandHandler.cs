@@ -59,7 +59,7 @@ namespace GraduationProject.Application.Features.Receptionists.Commands.AddToQue
                 .Include(x => x.Patient)
                 .ThenInclude(x => x.User)
                 .Include(x => x.Doctor)
-                
+                .ThenInclude(c => c.User)
                 .FirstOrDefaultAsync(x => x.AppointmentId == request.AppointmentId, cancellationToken);
 
             if (appointment is null)

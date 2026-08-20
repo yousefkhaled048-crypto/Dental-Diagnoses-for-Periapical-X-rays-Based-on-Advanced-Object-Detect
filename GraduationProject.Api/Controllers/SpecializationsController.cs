@@ -23,7 +23,7 @@ namespace GraduationProject.Api.Controllers
         }
         [HttpGet("GetAllSpecializations")]
 
-        [Authorize(Roles = "Doctor")]
+      
         public async Task<IActionResult> GetAllSpecializations()
         {
             var result = await mediator.Send(new GetAllSpecilaizationQuery());

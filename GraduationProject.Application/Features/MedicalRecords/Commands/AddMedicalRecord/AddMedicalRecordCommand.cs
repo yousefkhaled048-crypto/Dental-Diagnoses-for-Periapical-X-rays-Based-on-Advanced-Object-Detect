@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace GraduationProject.Application.Features.MedicalRecords.Commands.AddMedicalRecord
 {
-    public class AddMedicalRecordCommand : IRequest<Result<int>>
+    public class AddMedicalRecordCommand : IRequest<Result<string>>
     {
         public int AppointmentId { get; set; }
         public string Title { get; set; }

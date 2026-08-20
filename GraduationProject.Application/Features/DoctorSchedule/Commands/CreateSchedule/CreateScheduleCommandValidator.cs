@@ -8,32 +8,50 @@ using System.Threading.Tasks;
 namespace GraduationProject.Application.Features.DoctorSchedule.Commands.CreateSchedule
 {
     public class CreateScheduleCommandValidator
-    : AbstractValidator<CreateScheduleCommand>
+       : AbstractValidator<CreateScheduleCommand>
     {
         public CreateScheduleCommandValidator()
         {
-            RuleFor(x => x.StartTime)
-     .NotEmpty()
-     .WithMessage("Start time is required.");
-
-            RuleFor(x => x.EndTime)
-                .NotEmpty()
-                .WithMessage("End time is required.")
-                .GreaterThan(x => x.StartTime)
-                .WithMessage("End time must be after start time.");
+            RuleFor(x => x.Date)
+                .Must(BeTodayOrFuture)
+                .WithMessage("Date must be today or in the future.");
 
             RuleFor(x => x)
+                .Must(HaveValidStartTime)
+                .WithMessage("Start time must be in the future.");
+            RuleFor(x => x)
                 .Must(x =>
-                    x.StartTime != default &&
-                    x.EndTime != default &&
-                    (x.EndTime - x.StartTime).TotalHours <= 12
-                )
-                .WithMessage("Schedule duration cannot exceed 12 hours.");
+                {
+                   
+                    return x.EndTime > x.StartTime ||
+                           x.EndTime == TimeOnly.MinValue;
+                })
+                .WithMessage("End time must be after start time or midnight.");
+        }
 
-            RuleFor(x => x.Location)
-                .MaximumLength(200)
-                .WithMessage("Location must not exceed 200 characters.");
+        private bool BeTodayOrFuture(DateOnly date)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
 
+            return date >= today;
+        }
+
+        private bool HaveValidStartTime(CreateScheduleCommand command)
+        {
+            var now = DateTime.Now;
+
+            var today = DateOnly.FromDateTime(now);
+            var currentTime = TimeOnly.FromDateTime(now);
+
+         
+            if (command.Date > today)
+                return true;
+
+            
+            if (command.Date == today)
+                return command.StartTime > currentTime;
+
+            return false;
         }
     }
-    }
+}

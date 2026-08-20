@@ -1,8 +1,11 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
-using GraduationProject.Application.Features.Scans.Dtos;
+using GraduationProject.Data.Enums;
+
+//using GraduationProject.Application.Features.Scans.Dtos;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -12,50 +15,128 @@ using System.Threading.Tasks;
 
 namespace GraduationProject.Application.Features.Scans.Queries.GetScanDetails
 {
-    public class GetScanDetailsQueryHandler : IRequestHandler<GetScanDetailsQuery, Result<ScanDetailsDto>>
+    public class GetScanDetailsQueryHandler
+         : IRequestHandler<GetScanDetailsQuery, Result<ScanDetailsDto>>
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public GetScanDetailsQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        public GetScanDetailsQueryHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUserService,
+            IHttpContextAccessor httpContextAccessor)
         {
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
+            this._httpContextAccessor = httpContextAccessor;
         }
-        public async Task<Result<ScanDetailsDto>> Handle(GetScanDetailsQuery request, CancellationToken cancellationToken)
+
+        public async Task<Result<ScanDetailsDto>> Handle(
+            GetScanDetailsQuery request,
+            CancellationToken cancellationToken)
         {
+            #region Auth
+
             if (!currentUserService.IsAuthenticated)
-                return Result<ScanDetailsDto>.Failure(ResultStatus.Unauthorized, "Unauthorized access. Please log in");
-            var userId = currentUserService.UserId;
+            {
+                return Result<ScanDetailsDto>.Failure(
+                    ResultStatus.Unauthorized,
+                    "Unauthorized");
+            }
+
+            #endregion
+
+            #region Doctor
+
             var doctor = await unitOfWork.Doctors.Query()
-                .FirstOrDefaultAsync(x => x.UserId == userId
-                , cancellationToken);
-            if (doctor is null)
-                return Result<ScanDetailsDto>.Failure(ResultStatus.NotFound, "Doctor profile not found");
+                .FirstOrDefaultAsync(
+                    x => x.UserId == currentUserService.UserId,
+                    cancellationToken);
 
-            var scansDto = await unitOfWork.Scans.Query()
-                .Where(x => x.Id == request.Id
-                && x.DoctorId == doctor.DoctorId)
-                .Select(x => new ScanDetailsDto
-                {
-                    Id = x.Id,
-                    PatientName = x.Patient.User.FullName,
-                    ScanType = x.ScanType.ToString(),
-                    Status = x.Status.ToString(),
-                    UploadedAt = x.UploadedAt,
+            if (doctor == null)
+            {
+                return Result<ScanDetailsDto>.Failure(
+                    ResultStatus.NotFound,
+                    "Doctor not found");
+            }
 
-                    AiConfidence = x.AIReport != null ? x.AIReport.ConfidenceScore : null,
-                    Result = x.AIReport != null ? x.AIReport.PredictionResult : null,
+            #endregion
 
-                    ImageUrl = x.FileUrl,
+            #region Scan
 
-                    Findings = x.Findings,
-                    Recommendations = x.Recommendations
-                }).FirstOrDefaultAsync(cancellationToken);
-            if (scansDto is null)
-                return Result<ScanDetailsDto>.Failure(ResultStatus.NotFound,"No scans found or scans are still awaiting review.");
+            var scan = await unitOfWork.Scans.Query()
+                .Include(x => x.Patient)
+                .ThenInclude(x => x.User)
+                .Include(x => x.Detections)
+                .FirstOrDefaultAsync(
+                    x => x.Id == request.ScanId
+                      && x.DoctorId == doctor.DoctorId,
+                    cancellationToken);
 
-            return Result<ScanDetailsDto>.Success(scansDto);
+            if (scan == null)
+            {
+                return Result<ScanDetailsDto>.Failure(
+                    ResultStatus.NotFound,
+                    "Scan not found");
+            }
+
+            #endregion
+
+            #region Update Status
+
+            if (scan.Status == ScanStatus.Pending)
+            {
+                scan.Status = ScanStatus.InProgress;
+
+                await unitOfWork.SaveAsync();
+            }
+
+            #endregion
+
+            var result = new ScanDetailsDto
+            {
+                ScanId = scan.Id,
+
+                PatientId = scan.PatientId,
+
+                PatientName =
+                   scan.Patient.User.FullName,
+
+               
+                PatientImage = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{scan.Patient.User.ImageUrl}",
+                ScanType = scan.ScanType.ToString(),
+
+                Priority = scan.Priority.ToString(),
+
+                Status = scan.Status.ToString(),
+
+                AIStatus = scan.AIStatus.ToString(),
+
+                FileUrl = scan.FileUrl,
+
+                AnnotatedImageUrl = $"{_httpContextAccessor.HttpContext!.Request.Scheme}" +
+                $"://{_httpContextAccessor.HttpContext!.Request.Host}" +
+                $"/{scan.AnnotatedImageUrl}",
+
+                UploadedAt = scan.UploadedAt,
+
+                Detections = scan.Detections
+                    .Select(d => new ScanDetectionDto
+                    {
+                        ClassName = d.ClassName,
+                        Confidence = d.Confidence,
+                        X1 = d.X1,
+                        Y1 = d.Y1,
+                        X2 = d.X2,
+                        Y2 = d.Y2
+                    })
+                    .ToList()
+            };
+
+            return Result<ScanDetailsDto>.Success(result);
         }
     }
 }

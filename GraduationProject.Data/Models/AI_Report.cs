@@ -14,17 +14,18 @@ namespace GraduationProject.Data.Models
         [Key]
         public int ReportId { get; set; }
 
-        public string PredictionResult { get; set; }
-        public double? ConfidenceScore { get; set; }
-
-        public DateTime CreatedAt { get; set; }
-
-        // FK
         public int ScanId { get; set; }
-        public Scan Scan { get; set; }
+
+        public Scan Scan { get; set; } = null!;
 
         public int DoctorId { get; set; }
-        public doctor Doctor { get; set; }
+
+        public doctor Doctor { get; set; } = null!;
+
+        public string Summary { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; }
+            = DateTime.UtcNow;
     }
 
 }

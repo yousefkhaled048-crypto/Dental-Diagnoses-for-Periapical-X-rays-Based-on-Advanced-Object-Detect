@@ -40,14 +40,14 @@ namespace GraduationProject.Application.Features.Patients.commands.AddPatient
                 .Matches(@"^01[0-2,5]{1}[0-9]{8}$")
                 .WithMessage("Invalid Egyptian phone number format");
 
-        
-            RuleFor(x => x.DateOfBirth)
-                .NotEmpty().WithMessage("Date of birth is required")
-                .LessThan(DateTime.Now).WithMessage("Date of birth must be in the past")
-                .Must(BeAtLeast10YearsOld)
-                .WithMessage("Patient must be at least 10 years old");
 
-           
+            RuleFor(x => x.DateOfBirth)
+      .NotEmpty().WithMessage("Date of birth is required")
+      .LessThan(DateTime.Now).WithMessage("Date of birth must be in the past")
+      .Must(BeAtLeast3YearsOld)
+      .WithMessage("Patient must be at least 3 years old");
+
+
             RuleFor(x => x.Address)
                 .MaximumLength(200)
                 .When(x => x.Address != null);
@@ -57,9 +57,15 @@ namespace GraduationProject.Application.Features.Patients.commands.AddPatient
         }
 
         
-        private bool BeAtLeast10YearsOld(DateTime date)
+       
+        private bool BeAtLeast3YearsOld(DateTime dateOfBirth)
         {
-            return date <= DateTime.Now.AddYears(-10);
+            var age = DateTime.Today.Year - dateOfBirth.Year;
+
+            if (dateOfBirth.Date > DateTime.Today.AddYears(-age))
+                age--;
+
+            return age >= 3;
         }
     }
 }

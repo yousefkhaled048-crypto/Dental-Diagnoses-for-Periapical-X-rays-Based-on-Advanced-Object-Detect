@@ -42,13 +42,13 @@ namespace GraduationProject.Infrastructure.Repositories
 
 		public async Task<(List<doctor> Doctors, int TotalCount)> FilterPendingDoctorsAsync(string? searchTerm, int pageNumber, int pageSize)
 		{
-			// 1. استرجاع الدكاترة الـ Pending فقط (بدون طلاب)
+			
 			var query = _context.Doctors
 				.Include(d => d.User)
 				.Where(d => d.VerificationStatus == DoctorVerificationStatus.Pending && !d.User.IsDeleted)
 				.AsNoTracking();
 
-			// 2. هندلة الـ SearchTerm (null, "", أو مسافات)
+			
 			if (!string.IsNullOrWhiteSpace(searchTerm))
 			{
 				var term = searchTerm.Trim().ToLower();

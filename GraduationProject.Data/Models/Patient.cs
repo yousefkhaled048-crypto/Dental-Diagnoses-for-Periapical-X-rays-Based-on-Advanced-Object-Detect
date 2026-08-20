@@ -36,7 +36,8 @@ namespace GraduationProject.Data.Models
         public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
         public ICollection<PatientAllergy> PatientAllergies { get; set; }
 
-
+        public ICollection<PatientCaseAssignment> Assignments { get; set; }
+    = new List<PatientCaseAssignment>();
         public string UserId { get; set; }
 
         [ForeignKey(nameof(UserId))]
@@ -47,6 +48,7 @@ namespace GraduationProject.Data.Models
         [ForeignKey(nameof(AssignedDoctorId))]
         public doctor? AssignedDoctor { get; set; }
 
+        public ICollection<Scan> Scans { get; set; } = new List<Scan>();
 
 
         public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();

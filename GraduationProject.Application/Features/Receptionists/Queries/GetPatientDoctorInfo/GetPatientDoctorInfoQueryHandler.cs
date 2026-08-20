@@ -6,6 +6,7 @@ using GraduationProject.Application.Features.Appointments.Dtos;
 using GraduationProject.Application.Features.MedicalRecord.Dtos;
 using GraduationProject.Application.Features.Patients.Dtos;
 using GraduationProject.Application.Features.Prescriptions.Dtos;
+using GraduationProject.Data.Models;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -41,7 +42,10 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetPatien
             if (receptionstDoctor == null)
                 return Result<PatientDetailsDto>
                     .Failure(ResultStatus.Forbidden, "You do not have permission to perform this action");
-
+            var appointmentsIds = unitOfWork.Appointments.Query()
+                .Where(x => x.PatientId == request.Id && x.DoctorId
+                == receptionstDoctor.DoctorId).Select(x => x.AppointmentId)
+                .ToList();
             var patient = await unitOfWork.Patients.Query()
                 .Where(x => x.PatientId == request.Id
                 && x.AssignedDoctorId == receptionstDoctor.DoctorId)
@@ -86,15 +90,20 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetPatien
 
                     }).ToList(),
                     // .Where(x => x.DoctorId ==doctor.DoctorId)
-                    MedicalHistories = x.AssignedDoctor!.MedicalRecords
-                    .Where(m => m.DoctorId == receptionstDoctor.DoctorId)
-                    .Select(m => new MedicalHistoryDto
-                    {
-                        Diagnosis = m.Diagnosis!,
-                        DiagnosedDate = m.VisitDate,
-                        CreatedBy = currentUserService.UserName!,
-                        DoctorNotes = m.Notes!,
-                    }).ToList()
+                    MedicalHistories = x.Appointments
+    .Where(a =>
+        a.DoctorId == receptionstDoctor.DoctorId &&
+        a.MedicalRecord != null &&
+        appointmentsIds.Any(id => id == a.AppointmentId)
+    )
+    .Select(a => new MedicalHistoryDto
+    {
+        Diagnosis = a.MedicalRecord!.Diagnosis!,
+        DiagnosedDate = a.MedicalRecord.VisitDate,
+        CreatedBy = currentUserService.UserName!,
+        DoctorNotes = a.MedicalRecord.Notes!,
+    })
+    .ToList()
                     ,
 
 

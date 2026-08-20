@@ -38,6 +38,7 @@ namespace GraduationProject.Infrastructure
             // Generic Repo
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddInfrastructureRepositories();
+            services.AddScoped<IDoctorStatusService, DoctorStatusService>();
             services.AddScoped<IFileServices, FileStorageService>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<IAuthService, AuthService>();

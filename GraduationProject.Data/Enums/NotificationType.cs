@@ -16,6 +16,13 @@ namespace GraduationProject.Data.Enums
         System,
         Warning,
         Info,
-        Success
+        Success,
+        General,
+        Message,
+         Feedback,
+        Alert,
+        ShiftChangeRequest,
+        Prescription,
+        SlotAvailable
     }
 }

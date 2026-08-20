@@ -34,6 +34,11 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetReceptionist
         public DateOnly CreatedAt { get; set; }
 
         public string LastLoginDate { get; set; }
+        public string Shift { get; set; }
+
+        public TimeOnly ShiftStart { get; set; }
+
+        public TimeOnly ShiftEnd { get; set; }
     }
     public class ReceptionistAccessControlDto
     {

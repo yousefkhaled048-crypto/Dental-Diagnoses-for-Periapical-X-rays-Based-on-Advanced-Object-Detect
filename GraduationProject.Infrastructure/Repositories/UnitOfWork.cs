@@ -1,4 +1,5 @@
 ﻿using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Data.Models;
 using GraduationProject.Infrastructure.Context;
 using static System.Reflection.Metadata.BlobBuilder;
 
@@ -23,8 +24,9 @@ namespace GraduationProject.Infrastructure.Repositories
 		public IEmailVerificationRepository emailVerification { get; }
 
 		public IEmailVerificationRepository EmailVerificationRepository { get; }
-
-		public ISpecializationRepository Specialization { get; }
+		public ICaseStudyViewRepository CaseStudyViews{ get; }
+		
+        public ISpecializationRepository Specialization { get; }
 
         public IScheduleSlotRepository ScheduleSlots {  get; }
 
@@ -38,16 +40,55 @@ namespace GraduationProject.Infrastructure.Repositories
 
         public IPrescriptionItemRepository PrescriptionItems { get; }
 		public IMedicalRecordAttachmentRepository MedicalRecordAttachments { get; }
-
+		public ITrainSessionViewRepository TrainSessionViews { get; }
         public INotificationRepository Notifications { get; }
 
         public IDoctorBreakRepository DoctorBreaks { get; }
+        public ITrainingSessionRepository TrainingSessions { get; }
+		public ITrainingSessionAssignmentRepository TrainingSessionAssignments { get; }
+        public ICaseStudyRepository CaseStudies { get; }
+
+        public IPatientCaseAssignmentRepository PatientCaseAssignments { get; }
+
+        public IScanDetectionsRepository ScanDetections { get; }
+
+        public IScanReviewRepository ScanReviews { get; }
+
+        public ITreatmentRecommendationRepository TreatmentRecommendations { get; }
+
+        public IFavoriteDoctorRepository FavoriteDoctors { get; }
+
+        public IDoctorWaitingListRepository DoctorWaitingLists { get; }
+
+        public IAIModelRepository AIModels { get; }
+
+        public IAIModelTrainingDetailRepository AIModelTrainings { get; }
+
+        public IChatMessageRepository ChatMessages { get; }
+
+        public IConversationRepository Conversations { get; }
+
+        public ISupportTicketRepository SupportTickets { get; }
 
         public UnitOfWork(
-			ApplicationDbContext context,
-			IDoctorBreakRepository doctorBreakRepository,
+            ISupportTicketRepository SupportTickets,
+            IAIModelRepository AIModels,
+            IConversationRepository Conversations,
+            IChatMessageRepository ChatMessages,
+            IAIModelTrainingDetailRepository AIModelTrainings,
+            ApplicationDbContext context,
+            IFavoriteDoctorRepository FavoriteDoctors,
+            IDoctorWaitingListRepository DoctorWaitingLists,
+            ITreatmentRecommendationRepository treatmentRecommendationRepository,
+            IScanDetectionsRepository ScanDetections,
+            IScanReviewRepository ScanReviews,
+            IPatientCaseAssignmentRepository patientCaseAssignmentRepository,
+            IDoctorBreakRepository doctorBreakRepository,
 			INotificationRepository notificationRepository,
             IPrescriptionItemRepository prescriptionRepository1,
+			ICaseStudyViewRepository caseStudyViewRepository,
+			ICaseStudyRepository caseStudyRepository,
+			ITrainingSessionRepository trainingSessionRepository,
             IAllergyRepository allergyRepository,
             IAdminRepository adminRepository,
 			IMedicalRecordAttachmentRepository medicalRecordAttachmentRepository,
@@ -65,18 +106,34 @@ namespace GraduationProject.Infrastructure.Repositories
 			IVerificationRepository verificationRepository,
 			IEmailVerificationRepository emailVerification,
 			IEmailVerificationRepository emailVerificationRepository,
+
 			IScheduleSlotRepository scheduleSlotRepository,
 			ISpecializationRepository Specialization,
-			IScanRepository scanRepository
+			IScanRepository scanRepository,
+			ITrainingSessionAssignmentRepository trainingSessionAssignmentRepository,
+            ITrainSessionViewRepository trainSessionView
 		)
 		{
-			_context = context;
+			this.SupportTickets = SupportTickets;
+			this.Conversations = Conversations;
+			this.ChatMessages = ChatMessages;
+            this.AIModelTrainings = AIModelTrainings;	
+            this.AIModels = AIModels;
+			this.DoctorWaitingLists = DoctorWaitingLists;
+            this.FavoriteDoctors = FavoriteDoctors;
+            this.ScanReviews = ScanReviews;
+            _context = context;
 			Notifications = notificationRepository;
-
+            TreatmentRecommendations = treatmentRecommendationRepository;
+            CaseStudies = caseStudyRepository;
+			TrainingSessions = trainingSessionRepository;
             Admins = adminRepository;
+			CaseStudyViews = caseStudyViewRepository;
 				MedicalRecordAttachments = medicalRecordAttachmentRepository;
+			TrainingSessionAssignments = trainingSessionAssignmentRepository;
             Allergies = allergyRepository;
             AI_Reports = aiReportRepository;
+			this.ScanDetections = ScanDetections;
 			PatientAllergies = patientAllergyRepository;
 			PrescriptionItems = prescriptionRepository1;
 			Appointments = appointmentRepository;
@@ -87,8 +144,9 @@ namespace GraduationProject.Infrastructure.Repositories
 			Scans = scanRepository;
 			Feedbacks = feedbackRepository;
 			MedicalRecords = medicalRecordRepository;
-			
-			Patients = patientRepository;
+			TrainSessionViews = trainSessionView;
+      PatientCaseAssignments = patientCaseAssignmentRepository;
+            Patients = patientRepository;
 			Receptionists = receptionistRepository;
 			StudentDoctors = studentDoctorRepository;
 			Verifications = verificationRepository;

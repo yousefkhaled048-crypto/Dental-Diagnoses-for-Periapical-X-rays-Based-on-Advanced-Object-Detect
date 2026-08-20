@@ -51,6 +51,7 @@ namespace GraduationProject.Application.Features.Receptionists.Commands.Reschedu
             var appointment = await _unitOfWork.Appointments.Query()
                 .Include(x => x.ScheduleSlot)
                 .Include(x => x.Doctor)
+                .ThenInclude(c => c.User)
                 .Include(x => x.Patient)
                 .ThenInclude(x => x.User)
                 .FirstOrDefaultAsync(x =>

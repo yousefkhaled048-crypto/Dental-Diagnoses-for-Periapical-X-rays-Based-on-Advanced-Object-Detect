@@ -1,6 +1,8 @@
 ﻿using GraduationProject.Api.Common.Responses;
+using GraduationProject.Application.Features.Notifications.Commands.ClearAllNotifications;
 using GraduationProject.Application.Features.Notifications.Commands.MarkAllNotificationsAsRead;
 using GraduationProject.Application.Features.Notifications.Commands.MarkNotificationAsRead;
+using GraduationProject.Application.Features.Notifications.Queries.GetNotificationById;
 using GraduationProject.Application.Features.Notifications.Queries.GetNotifications;
 using GraduationProject.Application.Features.Notifications.Queries.GetUnreadNotificationsCount;
 using MediatR;
@@ -82,6 +84,38 @@ namespace GraduationProject.Api.Controllers
         public async Task<IActionResult> GetUnreadCount()
         {
             var result = await mediator.Send(new GetUnreadNotificationsCountQuery());
+
+            return result.ToActionResult();
+        }
+
+        [HttpGet("{notificationId}")]
+        [SwaggerOperation(
+    Summary = "Get notification by id",
+    Description = "Retrieves the details of a specific notification for the authenticated user."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetById(
+    [SwaggerParameter(Description = "The unique identifier of the notification.")]
+    int notificationId)
+        {
+            var result = await mediator.Send(
+                new GetNotificationByIdQuery(notificationId));
+
+            return result.ToActionResult();
+        }
+        [HttpDelete("clear-all")]
+        [SwaggerOperation(
+    Summary = "Clear all notifications",
+    Description = "Deletes all notifications for the authenticated user."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> ClearAllNotifications()
+        {
+            var result = await mediator.Send(
+                new ClearAllNotificationsCommand());
 
             return result.ToActionResult();
         }

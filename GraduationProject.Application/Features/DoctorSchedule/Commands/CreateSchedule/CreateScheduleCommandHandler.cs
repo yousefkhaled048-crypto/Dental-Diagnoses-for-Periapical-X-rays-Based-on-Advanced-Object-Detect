@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
+using GraduationProject.Application.Contracts.Services;
 using GraduationProject.Application.Features.DoctorSchedule.Dtos;
 using GraduationProject.Data.Enums;
 using GraduationProject.Data.Models;
@@ -19,11 +20,14 @@ namespace GraduationProject.Application.Features.DoctorSchedule.Commands.CreateS
     public class CreateScheduleCommandHandler : IRequestHandler<CreateScheduleCommand, Result<string>>
     {
         private readonly IUnitOfWork unitOfWork;
+        private readonly INotificationService notificationService;
         private readonly ICurrentUserService currentUserService;
 
-        public CreateScheduleCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
+        public CreateScheduleCommandHandler(IUnitOfWork unitOfWork,INotificationService notificationService
+            , ICurrentUserService currentUserService)
         {
             this.unitOfWork = unitOfWork;
+            this.notificationService = notificationService;
             this.currentUserService = currentUserService;
 
         }
@@ -59,21 +63,6 @@ namespace GraduationProject.Application.Features.DoctorSchedule.Commands.CreateS
             if (doctorConflict)
                 return Result<string>.Failure(ResultStatus.Conflict,
                     "Doctor already has a conflicting schedule.");
-
-            var clinicConflict = await unitOfWork.DoctorSchedules.Query()
-                .AnyAsync(x =>
-                    x.Location == request.Location &&
-                    x.Date == request.Date &&
-                    x.IsActive &&
-                    request.StartTime < x.EndTime &&
-                    request.EndTime > x.StartTime,
-                    cancellationToken);
-
-            if (clinicConflict)
-                return Result<string>.Failure(ResultStatus.Conflict,
-                    "Clinic already has a schedule at this time.");
-
-
 
 
 
@@ -126,10 +115,10 @@ namespace GraduationProject.Application.Features.DoctorSchedule.Commands.CreateS
             await unitOfWork.ScheduleSlots.AddRangeAsync(slots);
 
             await unitOfWork.SaveAsync();
+          
 
 
-
-          return   Result<string>.Success("Schedule created successfully.");
+            return   Result<string>.Success("Schedule created successfully.");
         }
     }
 }

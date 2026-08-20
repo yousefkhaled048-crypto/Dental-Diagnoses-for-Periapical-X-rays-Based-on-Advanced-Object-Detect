@@ -20,6 +20,7 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetAppoin
     public class AppointmentDetailsDto
     {
         public int Id { get; set; }
+        public int PatientId { get; set; }
         public string Status { get; set; }
 
         public DateOnly Date { get; set; }

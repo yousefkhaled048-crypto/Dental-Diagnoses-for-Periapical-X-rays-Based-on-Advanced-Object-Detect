@@ -30,9 +30,12 @@ namespace GraduationProject.Data.Models
         public bool IsCheckedIn { get; set; } = false;
 
         public TimeOnly? ArrivedAt { get; set; }
+        public string? RescheduleReason { get; set; }   
+        public string? CancellationReason { get; set; }
         public int? QueueNumber { get; set; }
         public QueueStatus? QueueStatus { get; set; }
         public bool IsReminderSent { get; set; } = false;
+        public bool IsFeedbackGiven { get; set; } = false;
     }
 
 }

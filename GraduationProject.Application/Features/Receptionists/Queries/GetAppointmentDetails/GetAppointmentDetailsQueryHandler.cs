@@ -69,6 +69,7 @@ namespace GraduationProject.Application.Features.Receptionists.Queries.GetAppoin
             var dto = new AppointmentDetailsDto
             {
                 Id = appointment.AppointmentId,
+                PatientId = appointment.PatientId,
                 Status = appointment.AppointmentStatus.ToString(),
 
                 Date = appointment.ScheduleSlot.Date,

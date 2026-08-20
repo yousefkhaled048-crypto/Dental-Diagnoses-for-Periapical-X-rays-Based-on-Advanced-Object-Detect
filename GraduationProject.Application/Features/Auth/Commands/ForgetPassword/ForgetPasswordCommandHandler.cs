@@ -31,7 +31,7 @@ namespace GraduationProject.Application.Features.Auth.Commands.ForgetPassword
             var encodedToken = WebEncoders.Base64UrlEncode(
                 Encoding.UTF8.GetBytes(token));
             var resetLink =
-           $"http://localhost:5175/reset-password?email={user.Email}&token={encodedToken}";
+           $"https://assnani.vercel.app/password-reset/new?email={user.Email}&token={encodedToken}";
             await emailService.SendEmailAsync(request.Email, "Reset Password", $"Click here: {resetLink}");
             return Result<string>.Success("If email exists, reset link sent");
         }

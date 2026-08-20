@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Api.Common.Responses;
 using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Features.Allergies.Commands.AddAllergy;
+using GraduationProject.Application.Features.Allergies.Queries.GetAllAllergies;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,20 @@ namespace GraduationProject.Api.Controllers
         public AllergiesController(IMediator mediator)
         {
             this.mediator = mediator;
+        }
+        [HttpGet]
+        [SwaggerOperation(
+    Summary = "Get all allergies",
+    Description = "Retrieves all allergy records from the system."
+)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> GetAllAllergies()
+        {
+            var result = await mediator.Send(new GetAllAllergiesQuery());
+
+            return result.ToActionResult();
         }
         [HttpPost]
         [SwaggerOperation(

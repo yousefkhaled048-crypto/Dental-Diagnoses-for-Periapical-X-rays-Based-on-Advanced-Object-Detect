@@ -1,6 +1,7 @@
 ﻿using GraduationProject.Application.Common.Results;
 using GraduationProject.Application.Contracts.Repositories;
 using GraduationProject.Application.Contracts.Services;
+using GraduationProject.Data.Enums;
 using GraduationProject.Data.Identity;
 using GraduationProject.Data.Models;
 using MediatR;
@@ -17,18 +18,24 @@ namespace GraduationProject.Application.Features.StudentDoctors.Commands.Complet
     public class CompleteStudentDoctorProfileCommandHandler
      : IRequestHandler<CompleteStudentDoctorProfileCommand, Result<string>>
     {
+        private readonly IAuthService authService;
         private readonly UserManager<User> userManager;
         private readonly IUnitOfWork unitOfWork;
         private readonly IFileServices fileServices;
+        private readonly INotificationService notificationService;
 
         public CompleteStudentDoctorProfileCommandHandler(
+            IAuthService authService,
             UserManager<User> userManager,
             IUnitOfWork unitOfWork ,
-            IFileServices fileServices)
+            IFileServices fileServices,
+            INotificationService notificationService)
         {
+            this.authService = authService;
             this.userManager = userManager;
             this.unitOfWork = unitOfWork;
             this.fileServices = fileServices;
+            this.notificationService = notificationService;
         }
 
         public async Task<Result<string>> Handle(CompleteStudentDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -80,6 +87,12 @@ namespace GraduationProject.Application.Features.StudentDoctors.Commands.Complet
             await unitOfWork.StudentDoctors.AddAsync(studentDoctor);
             await unitOfWork.SaveAsync();
 
+            await notificationService.SendToUserAsync(
+    doctor.UserId,
+    "New Student Doctor Request",
+    $"{user.FirstName} {user.LastName} has submitted a request to join under your supervision.",
+    NotificationType.Info
+);
             return Result<string>.Success(
      "Student Doctor profile completed successfully. Please wait for the doctor's approval email."
  );

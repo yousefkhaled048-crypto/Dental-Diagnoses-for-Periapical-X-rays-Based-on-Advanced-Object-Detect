@@ -102,6 +102,7 @@ namespace GraduationProject.Application.Features.Receptionists.Commands.Complete
 
             var appointment = await _unitOfWork.Appointments.Query()
                 .Include(x => x.Doctor)
+                .ThenInclude(c => c.User)
                 .Include(x => x.Patient)
                 .ThenInclude(x => x.User)
                 .FirstOrDefaultAsync(

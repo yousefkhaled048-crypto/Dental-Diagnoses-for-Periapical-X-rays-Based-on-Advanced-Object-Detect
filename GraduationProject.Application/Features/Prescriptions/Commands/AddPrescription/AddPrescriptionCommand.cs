@@ -12,8 +12,11 @@ namespace GraduationProject.Application.Features.Prescriptions.Commands.AddPresc
     public class AddPrescriptionCommand:IRequest<Result<int>>
     {
         public int PatientId { get; set; }
-        
+        public int MedicalRecordId { get; set; }
 
         public List<CreatePrescriptionItemDto> Items { get; set; } = new();
+         public string Diagnosis { get; set; } = string.Empty;
+            public string Notes { get; set; } = string.Empty;
+
     }
 }

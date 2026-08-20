@@ -3,6 +3,7 @@ using GraduationProject.Application.Contracts.Identity;
 using GraduationProject.Application.Contracts.Repositories;
 using GraduationProject.Application.Features.Doctors.Queries.GetMyStudentDoctors;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,11 +17,16 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetSupervisingR
     {
         private readonly IUnitOfWork unitOfWork;
         private readonly ICurrentUserService currentUserService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public GetSupervisingRequestByIdQueryHandler(IUnitOfWork unitOfWork,ICurrentUserService currentUserService)
+        public GetSupervisingRequestByIdQueryHandler(
+            IUnitOfWork unitOfWork,ICurrentUserService currentUserService,
+            IHttpContextAccessor httpContextAccessor
+           )
         {
             this.unitOfWork = unitOfWork;
             this.currentUserService = currentUserService;
+            this._httpContextAccessor = httpContextAccessor;
         }
         public async Task<Result<SupervisingRequestDto>> Handle(GetSupervisingRequestByIdQuery request, CancellationToken cancellationToken)
         {
@@ -43,7 +49,7 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetSupervisingR
                     AcademicYear = $"{x.YearsOfStudy} years",
                     University = x.University,
                     Status = x.Status.ToString(),
-                    ProofImageUrl = x.CertificationDocument!,
+                    ProofImageUrl = $"{_httpContextAccessor.HttpContext!.Request.Scheme}://{_httpContextAccessor.HttpContext!.Request.Host}/{x.CertificationDocument}",
 
                 }).FirstOrDefaultAsync(cancellationToken);
             if(studentDoctor == null)

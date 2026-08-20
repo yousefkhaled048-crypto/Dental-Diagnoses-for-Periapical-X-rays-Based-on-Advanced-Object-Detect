@@ -4,27 +4,30 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;ARM64;ARM32</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
     <Folder Include="Features\AI_Report\Commands\" />
     <Folder Include="Features\AI_Report\Dtos\" />
     <Folder Include="Features\AI_Report\Queries\" />
-    <Folder Include="Features\Allergies\Dtos\" />
-    <Folder Include="Features\Allergies\Queries\" />
+    <Folder Include="Features\Authorization\Dtos\" />
+    <Folder Include="Features\Authorization\Queries\" />
     <Folder Include="Features\Auth\Commands\Logout\" />
     <Folder Include="Features\Auth\Commands\RefershToken\" />
+    <Folder Include="Features\FavoriteDoctors\Dtos\" />
     <Folder Include="Features\FeedBacks\Dtos\" />
     <Folder Include="Features\FeedBacks\Queries\" />
     <Folder Include="Features\MedicalRecords\Queries\" />
     <Folder Include="Features\MedicalRecord\Queries\" />
     <Folder Include="Features\Patients\Queries\ViewPatientAppointment\" />
+    <Folder Include="Features\Payment\DTOs\" />
+    <Folder Include="Features\Payment\Queries\" />
     <Folder Include="Features\Prescriptions\Queries\" />
     <Folder Include="Features\Receptionist\Commands\" />
     <Folder Include="Features\Receptionist\Dtos\" />
     <Folder Include="Features\Receptionist\Commands\" />
-    <Folder Include="Features\StudentDoctors\Dtos\" />
-    <Folder Include="Features\StudentDoctors\Queries\" />
+    <Folder Include="Features\SupportTickets\Dtos\" />
     <Folder Include="Features\Verification\Commands\" />
     <Folder Include="Features\Verification\Dtos\" />
     <Folder Include="Features\Verification\Queries\" />
@@ -38,6 +41,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.9" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
     <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.0" />
+    <PackageReference Include="Stripe.net" Version="52.0.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@ namespace GraduationProject.Application.Features.Scans.Queries.GetScanDetails
     {
         public GetScanDetailsQueryValidator()
         {
-            RuleFor(x => x.Id)
+            RuleFor(x => x.ScanId)
                 .GreaterThan(0)
                 .WithMessage("Scan Id must be greater than 0.");
         }

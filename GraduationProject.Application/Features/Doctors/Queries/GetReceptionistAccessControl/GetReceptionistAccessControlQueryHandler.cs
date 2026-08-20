@@ -44,7 +44,10 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetReceptionist
           PhoneNumber = r.User.PhoneNumber,
           IsActive = r.IsActive,
           CreatedAt = DateOnly.FromDateTime(r.User.CreatedAt),
-          LastLoginDate = GetLastActive(r.User.LastLoginDateUtc)
+          LastLoginDate = GetLastActive(r.User.LastLoginDateUtc),
+          Shift = r.Shift.ToString(),
+          ShiftStart = r.ShiftStart,    
+          ShiftEnd = r.ShiftEnd,
       })
       .ToListAsync(cancellationToken);
 

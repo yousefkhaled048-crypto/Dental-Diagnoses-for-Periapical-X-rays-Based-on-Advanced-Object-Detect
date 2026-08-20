@@ -58,17 +58,20 @@ namespace GraduationProject.Application.Features.Doctors.Queries.GetDoctorDashbo
           
             var ratings = unitOfWork.Feedbacks.Query()
                 .Where(r => r.DoctorId == doctor.DoctorId);
+            var avgRating = await ratings.AnyAsync(cancellationToken)
+    ? await ratings.AverageAsync(r => (double)r.Rating, cancellationToken)
+    : 0;
 
-            var satisfactionRate = await ratings.AnyAsync(cancellationToken)
-                ? Math.Round((await ratings.AverageAsync(r => (double)r.Rating, cancellationToken) / 5) * 100, 2)
-                : 0;
+            var satisfactionRate = Math.Round((avgRating / 5) * 100, 2);
+
+           
 
             var dto = new DoctorDashboardDto
             {
                 TodayAppointments = todayAppointments,
                 TotalPatients = patientsSeen,
                 PendingScans = pendingScans,
-                SatisfactionRate = Math.Round(satisfactionRate * 20, 2) ,
+                SatisfactionRate = satisfactionRate,
                 SuperVisingNumber = doctor.SupervisingNumber,
             };
 
